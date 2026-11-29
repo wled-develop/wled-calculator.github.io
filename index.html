@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- favicon per site from src/shared/favicons (G-38) -->
+    <link rel="icon" type="image/svg+xml" href="/src/shared/favicons/calculator.svg" />
+    <meta name="description" content="Calculate power, wire cross-section, fuse and power injections for addressable LED strips (WS2812B, WS2815, SK6812, WS2814, COB …) with WLED." />
+    <meta name="color-scheme" content="light dark" />
+    <title>WLED Power Calculator – LED strip power, wire and fuse calculator</title>
+    <!-- set data-bs-theme before first paint; must equal THEME_BOOT_SCRIPT in src/shared/theme/theme.ts (unit test) -->
+    <script>(function(){try{var c=localStorage.getItem('wled-theme');var d=c==='dark'||(c!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-bs-theme',d?'dark':'light')}catch(e){}})()</script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
