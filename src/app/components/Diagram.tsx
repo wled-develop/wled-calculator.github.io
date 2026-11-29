@@ -20,9 +20,9 @@ const LED_FILL: Record<ColorId, string[]> = {
   r: ['#e53935'],
   g: ['#43a047'],
   b: ['#1e88e5'],
-  rgb: ['#ffffff'],
-  w: ['#fff3c4'],
-  rgbw: ['#fffbe8'],
+  rgb: ['#ffe7a0'],
+  w: ['#fff6d8'],
+  rgbw: ['#fff0c4'],
 };
 
 /**
