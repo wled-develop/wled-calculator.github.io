@@ -1,9 +1,10 @@
 import type { LedType } from '../../core/data';
+import { StringDrawing } from './StringDrawing';
 import { StripDrawing } from './StripDrawing';
 
 /**
  * Picture of an LED type on the type card (CAL-20): strips and COB are drawn from their `look` data
- * (StripDrawing); strings, neon, single LEDs and pixel strings keep a simple symbol for now.
+ * (StripDrawing); 12 mm strings have their own drawing (StringDrawing); neon, single LEDs and pixel strings keep a simple symbol for now.
  */
 const CH: Record<LedType['channels'], string[]> = {
   rgb: ['#e53935', '#43a047', '#1e88e5'],
@@ -14,26 +15,18 @@ const CH: Record<LedType['channels'], string[]> = {
 function Drawing({ led }: { led: LedType }) {
   const ch = CH[led.channels];
   switch (led.form) {
-    case 'string':
     case 'pixel':
       return (
         <>
           <path d="M2 34 C 22 20, 38 48, 60 34 S 98 20, 118 34" fill="none" stroke="#546e7a" strokeWidth="2" />
-          {[16, 46, 76, 106].map((x, i) =>
-            led.form === 'string' ? (
-              <g key={x}>
-                <circle cx={x} cy={i % 2 ? 36 : 30} r="8" fill={ch[i % 3]} stroke="#37474f" strokeWidth="1" />
-                <circle cx={x - 2.5} cy={(i % 2 ? 36 : 30) - 2.5} r="2" fill="#fff" opacity="0.7" />
-              </g>
-            ) : (
-              <g key={x}>
-                <rect x={x - 10} y={i % 2 ? 27 : 23} width="20" height="16" rx="3" fill="#cfd8dc" stroke="#37474f" />
-                {[0, 1, 2].map((k) => (
-                  <circle key={k} cx={x - 5 + k * 5} cy={(i % 2 ? 27 : 23) + 8} r="2" fill={ch[k]} />
-                ))}
-              </g>
-            ),
-          )}
+          {[16, 46, 76, 106].map((x, i) => (
+            <g key={x}>
+              <rect x={x - 10} y={i % 2 ? 27 : 23} width="20" height="16" rx="3" fill="#cfd8dc" stroke="#37474f" />
+              {[0, 1, 2].map((k) => (
+                <circle key={k} cx={x - 5 + k * 5} cy={(i % 2 ? 27 : 23) + 8} r="2" fill={ch[k]} />
+              ))}
+            </g>
+          ))}
         </>
       );
     case 'neon':
@@ -65,6 +58,7 @@ function Drawing({ led }: { led: LedType }) {
 
 export function StripThumb({ led, className = 'wled-strip-thumb' }: { led: LedType; className?: string }) {
   if (led.look) return <StripDrawing className={className} look={led.look} channels={led.channels} />;
+  if (led.form === 'string') return <StringDrawing className={className} />;
   return (
     <svg className={className} viewBox="0 12 120 44" aria-hidden="true" focusable="false">
       <Drawing led={led} />
