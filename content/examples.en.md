@@ -70,7 +70,7 @@ Four issues should additionally be discussed:
 
 - The 24 V line of the LED strip must be cut through at the red points. This ensures that no current can flow from one power supply to the other, for their trouble-free and safe operation.
 - The total standby power consumption is approx. 10 watts (see the calculator results). Therefore, you should use relays to save electricity and protect the environment.
-- The number of “equivalent” physical RGB LEDs is 4320 as calculated above. Since 24 V strips usually have 6 of them in a logical group, the number of logical LEDs is 720. These can all be controlled by a single WLED controller; in the WLED software you specify the number of LEDs as 720.
+- The number of “equivalent” physical RGB LEDs is 4320 as calculated above. Since 24 V strips usually have 12 of them in a logical group (you can tell from the number of cut points per metre), the number of logical LEDs is 360. These can all be controlled by a single WLED controller; in the WLED software you specify the number of LEDs as 360.
 - The power distribution can be done directly at each power supply, then 4 lines go up from each power supply, i.e. +24 V and GND for each 4.5 m LED section (1080 LEDs). For each segment you can calculate this using the calculator as follows:
 
 ::calc led=cob-rgb-24v&m=4.5&d=240&c=rgb&w=200&std=eu&vd=0.7
