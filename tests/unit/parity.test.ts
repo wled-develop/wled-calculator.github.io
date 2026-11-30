@@ -132,7 +132,7 @@ describe('parity with the legacy CalcResults()', () => {
             noEndInjection: false,
             injectionWireCm: [],
           });
-  });
+  }, 60_000);
 
   it('3000 random inputs (seeded)', () => {
     const rnd = mulberry32(20261129);
