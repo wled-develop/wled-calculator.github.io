@@ -1,10 +1,11 @@
 import type { LedType } from '../../core/data';
+import { SingleLedDrawing } from './SingleLedDrawing';
 import { StringDrawing } from './StringDrawing';
 import { StripDrawing } from './StripDrawing';
 
 /**
  * Picture of an LED type on the type card (CAL-20): strips and COB are drawn from their `look` data
- * (StripDrawing); 12 mm strings have their own drawing (StringDrawing); neon, single LEDs and pixel strings keep a simple symbol for now.
+ * (StripDrawing); 12 mm strings and single LEDs have their own drawings; neon and pixel strings keep a simple symbol for now.
  */
 const CH: Record<LedType['channels'], string[]> = {
   rgb: ['#e53935', '#43a047', '#1e88e5'],
@@ -37,20 +38,6 @@ function Drawing({ led }: { led: LedType }) {
           <rect x="10" y="27" width="100" height="5" rx="2.5" fill="#fff" opacity="0.5" />
         </>
       );
-    case 'single':
-      return (
-        <>
-          {[30, 60, 90].map((x, i) => (
-            <g key={x}>
-              <path d={`M${x - 9} 34 v-10 a9 9 0 0 1 18 0 v10 z`} fill={ch[i]} opacity="0.85" stroke="#37474f" />
-              <rect x={x - 11} y="34" width="22" height="3" fill="#90a4ae" />
-              {[-6, -2, 2, 6].map((dx) => (
-                <line key={dx} x1={x + dx} y1="37" x2={x + dx} y2="54" stroke="#78909c" strokeWidth="1.2" />
-              ))}
-            </g>
-          ))}
-        </>
-      );
     default:
       return null;
   }
@@ -59,6 +46,7 @@ function Drawing({ led }: { led: LedType }) {
 export function StripThumb({ led, className = 'wled-strip-thumb' }: { led: LedType; className?: string }) {
   if (led.look) return <StripDrawing className={className} look={led.look} channels={led.channels} />;
   if (led.form === 'string') return <StringDrawing className={className} />;
+  if (led.form === 'single') return <SingleLedDrawing className={className} />;
   return (
     <svg className={className} viewBox="0 12 120 44" aria-hidden="true" focusable="false">
       <Drawing led={led} />
