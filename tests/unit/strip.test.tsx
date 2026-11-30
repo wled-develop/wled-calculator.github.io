@@ -78,7 +78,7 @@ describe('strip drawing', () => {
     expect(outLabel('+12V')).toBe('+12V');
   });
 
-  it('keeps a symbol for the other forms', () => {
+  it('draws the other forms', () => {
     for (const l of LEDS.filter((x) => !x.look)) {
       const { container } = render(<StripThumb led={l} />);
       expect(container.querySelector('svg')!.childElementCount).toBeGreaterThan(0);
