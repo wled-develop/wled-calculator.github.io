@@ -32,7 +32,7 @@ describe('strip drawing', () => {
       const board = svg.querySelector('rect')!;
       const x0 = Number(board.getAttribute('x'));
       const len = Number(board.getAttribute('width'));
-      const size = l.look!.led === '2020' ? '2.2' : '5';
+      const size = l.look!.led === '3535' ? '3.5' : '5';
       const centers = [...svg.querySelectorAll(`rect[width="${size}"][height="${size}"]`)].map(
         (r) => Number(r.getAttribute('x')) + Number(size) / 2,
       );

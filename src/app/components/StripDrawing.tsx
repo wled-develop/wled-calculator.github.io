@@ -32,7 +32,7 @@ export const FIT_W = 60;
 export const FIT_H = 14;
 export const SCALE_MM = 100;
 
-const LEGS: Record<StripLook['led'], number> = { '5050-4': 2, '5050-6': 3, '5050-8': 4, '5050-10': 5, '2020': 2, cob: 0 };
+const LEGS: Record<StripLook['led'], number> = { '5050-4': 2, '5050-6': 3, '5050-8': 4, '5050-10': 5, '3535': 2, cob: 0 };
 
 /** rows of the pads (y in mm from the top edge); COB: pads above and below the light band */
 function padRows(look: StripLook): { label: string; y: number }[] {
@@ -152,14 +152,14 @@ function Dies({ cx, cy, s }: { cx: number; cy: number; s: number }) {
 }
 
 function Led({ x, cy, look, channels }: { x: number; cy: number; look: StripLook; channels: Channels }) {
-  if (look.led === '2020') {
-    const s = 2.2;
+  if (look.led === '3535') {
+    const s = 3.5;
     return (
       <>
         <Legs x={x} y={cy - s / 2} w={s} h={s} n={2} />
         <rect x={x} y={cy - s / 2} width={s} height={s} rx={0.15} fill="#f7f7f4" stroke="#b5b5b0" strokeWidth={0.1} />
-        <circle cx={x + s / 2} cy={cy} r={0.8} fill="#e6e6e1" />
-        <Dies cx={x + s / 2} cy={cy} s={0.22} />
+        <circle cx={x + s / 2} cy={cy} r={1.3} fill="#e6e6e1" />
+        <Dies cx={x + s / 2} cy={cy} s={0.26} />
       </>
     );
   }

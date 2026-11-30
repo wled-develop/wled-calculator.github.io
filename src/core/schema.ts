@@ -29,8 +29,8 @@ const look = z.object({
   widthMm: z.number().min(4).max(16),
   /** pad labels at the input end, top to bottom; for COB '' separates the pads above and below the light band */
   pins: z.array(z.string().max(5)).min(2).max(5),
-  /** LED package: 5050 with 4/6/8/10 legs, 2020 (mini) or a continuous COB band */
-  led: z.enum(['5050-4', '5050-6', '5050-8', '5050-10', '2020', 'cob']),
+  /** LED package: 5050 with 4/6/8/10 legs, 3535 (slim/mini) or a continuous COB band */
+  led: z.enum(['5050-4', '5050-6', '5050-8', '5050-10', '3535', 'cob']),
   /** separate driver IC per segment (WS2811, WS2814, WS2805 …); false = IC inside every LED */
   ic: z.boolean(),
   /** LEDs between two cut points */

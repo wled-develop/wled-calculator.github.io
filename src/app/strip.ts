@@ -9,7 +9,7 @@ export const outLabel = (pin: string) => OUT[pin] ?? pin;
 
 export type Kind = 'led' | 'ic' | 'cap' | 'res';
 const WIDTH: Record<Kind, number> = { led: 5, ic: 4.9, cap: 0.9, res: 0.9 };
-export const itemWidth = (k: Kind, look: StripLook) => (k === 'led' && look.led === '2020' ? 2.2 : WIDTH[k]);
+export const itemWidth = (k: Kind, look: StripLook) => (k === 'led' && look.led === '3535' ? 3.5 : WIDTH[k]);
 
 /** parts of one cut segment, in order along the strip */
 export function segmentParts(look: StripLook): Kind[] {
