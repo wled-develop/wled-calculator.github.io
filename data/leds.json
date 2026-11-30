@@ -354,7 +354,7 @@
       ],
       "injMaxCurrent": null,
       "look": {
-        "pcb": "black",
+        "pcb": "white",
         "widthMm": 12,
         "pins": ["GND", "BI", "DI", "+12V"],
         "led": "5050-6",
@@ -1061,7 +1061,7 @@
       ],
       "injMaxCurrent": null,
       "look": {
-        "pcb": "black",
+        "pcb": "white",
         "widthMm": 12,
         "pins": ["GND", "DI", "CI", "+5V"],
         "led": "5050-6",
