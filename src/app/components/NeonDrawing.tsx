@@ -1,14 +1,15 @@
 import { useId } from 'react';
 
 /**
- * Round 360° neon tube (CAL-20): white tube with a woven diamond surface (white when off), end caps and
- * a white feed cable leaving the left cap. Own drawing of the typical build, same frame (60 × 14) as the
- * strip drawings.
+ * Round 360° neon tube (CAL-20): white tube with a woven diamond surface (white when off), an end cap
+ * with a white feed cable on the left; on the right the tube runs out of the frame. Own drawing of the
+ * typical build, same frame (60 × 14) as the strip drawings.
  */
 const W = 60;
 const H = 14;
 const X0 = 9;
-const X1 = 59;
+/** the tube runs out of the frame on the right: a section of a long tube, not a short piece */
+const X1 = W + 0.4;
 const CY = 7.4;
 const R = 4.2;
 const CAP = 1.6;
@@ -31,7 +32,9 @@ export function NeonDrawing({ className }: { className?: string }) {
   const id = useId().replace(/:/g, '');
   const clip = `neon-clip-${id}`;
   const shade = `neon-shade-${id}`;
-  const body = `M${X0 + CAP} ${CY - R}H${X1 - R}a${R} ${R} 0 0 1 0 ${2 * R}H${X0 + CAP}z`;
+  const body = `M${X0 + CAP} ${CY - R}H${X1}V${CY + R}H${X0 + CAP}z`;
+  // outline without the right edge, where the tube leaves the frame
+  const outline = `M${X1} ${CY - R}H${X0 + CAP}V${CY + R}H${X1}`;
   return (
     <svg className={className} viewBox={`-0.4 0 ${W + 0.8} ${H}`} aria-hidden="true" focusable="false">
       <defs>
@@ -69,7 +72,7 @@ export function NeonDrawing({ className }: { className?: string }) {
         <path d={meshPath(-1)} />
         <rect x={X0} y={CY - R} width={X1 - X0} height={2 * R} fill={`url(#${shade})`} stroke="none" />
       </g>
-      <path d={body} fill="none" stroke="#c4c4bd" strokeWidth={0.12} />
+      <path d={outline} fill="none" stroke="#c4c4bd" strokeWidth={0.12} />
     </svg>
   );
 }
