@@ -104,7 +104,7 @@
       "injMaxCurrent": null,
       "look": {
         "pcb": "white",
-        "widthMm": 8,
+        "widthMm": 10,
         "pins": ["GND", "DIN", "+5V"],
         "led": "5050-4",
         "ic": false,
