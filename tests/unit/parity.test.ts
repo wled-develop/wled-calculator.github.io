@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculate, type CalcInput } from '../../src/core/calc';
 import { COLOR_IDS, LEDS, TABLES } from '../../src/core/data';
-import { createLegacy, LEGACY_DATASET_RAW, type LegacyCase, type LegacyOutput, mulberry32 } from './legacyHarness';
+import { createLegacy, LEGACY_DATASET_A1, LEGACY_DATASET_RAW, type LegacyCase, type LegacyOutput, mulberry32 } from './legacyHarness';
 
 /**
  * Parity with the legacy CalcResults() (AGENTS.md hard rule 2). The legacy page runs unchanged in jsdom;
@@ -166,7 +166,7 @@ describe('parity with the legacy CalcResults()', () => {
 describe('deviation A1: legacy typo "21,4" in g_powers', () => {
   it('only changes results for green on types [8] and later', () => {
     const original = createLegacy(LEGACY_DATASET_RAW);
-    const fixed = createLegacy();
+    const fixed = createLegacy(LEGACY_DATASET_A1);
     const rnd = mulberry32(7);
     let differing = 0;
     for (let k = 0; k < 1500; k++) {
@@ -180,5 +180,24 @@ describe('deviation A1: legacy typo "21,4" in g_powers', () => {
       }
     }
     expect(differing).toBeGreaterThan(0);
+  }, 120_000);
+});
+
+describe('deviation A5: density 74 LEDs/m is 72 LEDs/m', () => {
+  it('only changes results in length mode at the third density', () => {
+    const before = createLegacy(LEGACY_DATASET_A1);
+    const after = createLegacy();
+    const rnd = mulberry32(11);
+    let differing = 0;
+    for (let k = 0; k < 1500; k++) {
+      const c = randomCase(rnd);
+      if (JSON.stringify(before.run(c)) !== JSON.stringify(after.run(c))) {
+        differing++;
+        expect(c.mode, JSON.stringify(c)).toBe('length');
+        expect(c.density, JSON.stringify(c)).toBe(2);
+      }
+    }
+    expect(differing).toBeGreaterThan(0);
+    expect(LEDS.some((l) => l.densities.some((d) => d.ledsPerM === 74))).toBe(false);
   }, 120_000);
 });

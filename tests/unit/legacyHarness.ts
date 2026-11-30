@@ -10,7 +10,9 @@ const FIXTURES = join(process.cwd(), 'tests/fixtures/legacy');
 export const LEGACY_HTML = readFileSync(join(FIXTURES, 'index.html'), 'utf8');
 export const LEGACY_DATASET_RAW = readFileSync(join(FIXTURES, 'dataset.json'), 'utf8');
 /** legacy typo "21,4" in g_powers shifts every green value from type [8] on (deviation A1) */
-export const LEGACY_DATASET_FIXED = LEGACY_DATASET_RAW.replace('23.6, 21,4,', '23.6, 21.4,');
+export const LEGACY_DATASET_A1 = LEGACY_DATASET_RAW.replace('23.6, 21,4,', '23.6, 21.4,');
+/** density "74" LEDs/m was a mix-up with 72 LEDs/m (deviation A5, owner 2026-11-30); labels stay untouched */
+export const LEGACY_DATASET_FIXED = LEGACY_DATASET_A1.replace(/"ledspm": \[.*\],/, (row) => row.replace(/\b74\b/g, '72'));
 
 export interface LegacyCase {
   type: number;

@@ -85,6 +85,12 @@ describe('state and shared links (CAL-03)', () => {
     expect(queryToState(stateToQuery(s), defaultState('eu'))).toEqual(s);
   });
 
+  it('reads old links with 74 LEDs/m as 72 LEDs/m (deviation A5)', () => {
+    const s = queryToState('led=ws2812b-5v&m=2&d=74', defaultState('eu'));
+    expect(s.ledsPerM).toBe(72);
+    expect(toCalcInput(s).density).toBe(2);
+  });
+
   it('ignores broken or foreign values instead of failing', () => {
     const base = defaultState('eu');
     expect(queryToState('led=nope&m=3', base)).toEqual(base);

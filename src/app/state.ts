@@ -133,7 +133,9 @@ export function queryToState(search: string, base: CalcState): CalcState {
   const n = num(p.get('n'), 1, 1_000_000);
   if (m !== null && hasDensities(led)) s = { ...s, mode: 'length', lengthM: m };
   else if (n !== null) s = { ...s, mode: 'count', count: Math.trunc(n) };
-  const d = num(p.get('d'), 1, 10000);
+  const raw = num(p.get('d'), 1, 10000);
+  // links from before 2026-11-30 may carry 74 LEDs/m, which was a mix-up with 72 (deviation A5)
+  const d = raw === 74 ? 72 : raw;
   if (d !== null && led.densities.some((x) => x.ledsPerM === d)) s.ledsPerM = d;
   const c = p.get('c') as ColorId | null;
   if (c && (COLOR_IDS as readonly string[]).includes(c) && colorsFor(led).includes(c)) s.color = c;
