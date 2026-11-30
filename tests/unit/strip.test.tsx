@@ -24,6 +24,26 @@ describe('strip drawing', () => {
     expect(labels).toEqual([...pins, ...pins.map(outLabel)]);
   });
 
+  it.each(STRIPS.filter((l) => l.look!.led !== 'cob').map((l) => [l.id, l] as const))(
+    '%s: LEDs centred in their section, several evenly spaced',
+    (_id, l) => {
+      const { container } = render(<StripDrawing look={l.look!} channels={l.channels} />);
+      const svg = container.querySelector('svg')!;
+      const board = svg.querySelector('rect')!;
+      const x0 = Number(board.getAttribute('x'));
+      const len = Number(board.getAttribute('width'));
+      const size = l.look!.led === '2020' ? '2.2' : '5';
+      const centers = [...svg.querySelectorAll(`rect[width="${size}"][height="${size}"]`)].map(
+        (r) => Number(r.getAttribute('x')) + Number(size) / 2,
+      );
+      const n = l.look!.segment;
+      const sections = n === 1 ? 2 : 1;
+      expect(centers).toHaveLength(n * sections);
+      const pitch = len / sections / n;
+      centers.forEach((c, i) => expect(c).toBeCloseTo(x0 + (i + 0.5) * pitch, 6));
+    },
+  );
+
   it.each(STRIPS.flatMap((l) => l.densities.map((d) => [l.id, d.ledsPerM, l] as const)))(
     '%s at %i LEDs/m renders to scale without NaN',
     (_id, ledsPerM, l) => {

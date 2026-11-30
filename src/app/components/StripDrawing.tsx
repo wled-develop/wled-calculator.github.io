@@ -52,7 +52,8 @@ function padRows(look: StripLook): { label: string; y: number }[] {
 
 const padHeight = (look: StripLook) => Math.min(1.5, (look.widthMm / look.pins.length) * 0.62);
 const fontSize = (look: StripLook) => Math.min(1.7, (look.widthMm / look.pins.length) * 0.6);
-const labelZone = (look: StripLook) => 2.6 + Math.max(...look.pins.map((p) => p.length)) * fontSize(look) * 0.64 + 0.7;
+/** room for the pad labels beside the board ends (fit view) */
+const labelZone = (look: StripLook) => Math.max(...look.pins.map((p) => p.length)) * fontSize(look) * 0.66 + 0.9;
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 /** several rectangles as one path (fewer DOM nodes: the card list draws 27 strips) */
@@ -68,37 +69,64 @@ const pills = (list: [number, number, number, number][]) =>
     })
     .join('');
 
+/** pads cut at the board edge: flat at the edge, rounded towards the board */
+const edgePads = (x: number, dir: 1 | -1, w: number, list: [number, number][]) =>
+  list
+    .map(([y, h]) => {
+      const r = r2(h / 2);
+      return `M${r2(x)} ${r2(y)}h${r2(dir * (w - r))}a${r} ${r} 0 0 ${dir === 1 ? 1 : 0} 0 ${r2(h)}h${r2(-dir * (w - r))}z`;
+    })
+    .join('');
+
+/** pads at a board end (labels outside the board, in the text colour) or at a cut point in between */
 function Pads({ look, x, side }: { look: StripLook; x: number; side: 'in' | 'out' | 'cut' }) {
   const ph = padHeight(look);
-  const ink = BOARD[look.pcb].ink;
   const fs = fontSize(look);
   const rows = padRows(look);
-  const padX = side === 'cut' ? x - 1.4 : side === 'in' ? -1 : x - 2.2;
-  const padW = side === 'cut' ? 2.8 : 3.2;
-  const hiX = side === 'in' ? 0.2 : side === 'out' ? x - 1.6 : x - 1;
-  const hiW = side === 'cut' ? 2 : 1.4;
+  if (side === 'cut')
+    return (
+      <>
+        <path d={pills(rows.map(({ y }) => [x - 1.4, y - ph / 2, 2.8, ph]))} fill={COPPER} />
+        <path d={pills(rows.map(({ y }) => [x - 1, y - ph / 2 + ph * 0.15, 2, ph * 0.22]))} fill={COPPER_HI} />
+        <line
+          x1={x}
+          y1={0.2}
+          x2={x}
+          y2={look.widthMm - 0.2}
+          stroke={BOARD[look.pcb].ink}
+          strokeWidth={0.12}
+          strokeDasharray="0.5 0.4"
+          opacity={0.6}
+        />
+      </>
+    );
+  const dir = side === 'in' ? 1 : -1;
   return (
     <>
-      <path d={pills(rows.map(({ y }) => [padX, y - ph / 2, padW, ph]))} fill={COPPER} />
-      <path d={pills(rows.map(({ y }) => [hiX, y - ph / 2 + ph * 0.15, hiW, ph * 0.22]))} fill={COPPER_HI} />
-      {side !== 'cut' &&
-        rows.map(({ label, y }) => (
-          <text
-            key={`${label}${y}`}
-            x={side === 'in' ? 2.6 : x - 2.6}
-            y={y}
-            textAnchor={side === 'in' ? 'start' : 'end'}
-            dominantBaseline="central"
-            fontSize={fs}
-            fontWeight={600}
-            fill={ink}
-          >
-            {side === 'in' ? label : outLabel(label)}
-          </text>
-        ))}
-      {side === 'cut' && (
-        <line x1={x} y1={0.2} x2={x} y2={look.widthMm - 0.2} stroke={ink} strokeWidth={0.12} strokeDasharray="0.5 0.4" opacity={0.6} />
-      )}
+      <path
+        d={edgePads(
+          x,
+          dir,
+          2.2,
+          rows.map(({ y }) => [y - ph / 2, ph]),
+        )}
+        fill={COPPER}
+      />
+      <path d={rects(rows.map(({ y }) => [side === 'in' ? x + 0.2 : x - 1.4, y - ph / 2 + ph * 0.15, 1.2, ph * 0.22]))} fill={COPPER_HI} />
+      {rows.map(({ label, y }) => (
+        <text
+          key={`${label}${y}`}
+          x={x - dir * 0.6}
+          y={y}
+          textAnchor={side === 'in' ? 'end' : 'start'}
+          dominantBaseline="central"
+          fontSize={fs}
+          fontWeight={600}
+          fill="currentColor"
+        >
+          {side === 'in' ? label : outLabel(label)}
+        </text>
+      ))}
     </>
   );
 }
@@ -276,40 +304,84 @@ function layout(kinds: Kind[], look: StripLook, a: number, b: number, k: number)
   };
 }
 
-function FitStrip({ look, channels }: { look: StripLook; channels: Channels }) {
-  const w = look.widthMm;
-  const board = BOARD[look.pcb];
+/** smallest LED pitch in the fit view: room for IC and capacitor in a gap, pads at the ends */
+function minPitch(look: StripLook) {
+  const ledW = itemWidth('led', look);
+  if (look.ic) return ledW + WIDTH_CAP + 0.5 + WIDTH_IC + 1.6;
+  if (look.segment === 1) return 2 * (ledW / 2 + 0.5 + WIDTH_CAP + 0.4 + 1.4);
+  return ledW + 5.2;
+}
+const WIDTH_CAP = 0.9;
+const WIDTH_IC = 4.9;
+
+/** board length of the fit view (the frame grows for long segments such as 6 LEDs per IC) */
+function fitBoard(look: StripLook) {
+  const zone = labelZone(look);
   const cob = look.led === 'cob';
   const segs = look.segment === 1 && !cob ? 2 : 1;
-  const zone = labelZone(look);
-  const inner = FIT_W - 2 * zone;
-  const segLen = inner / segs;
-  const k = cob ? 0.62 : 1;
-  const rows = padRows(look);
-  const cy = cob ? (rows.at(-1)!.y + rows.at(-2)!.y) / 2 : w / 2;
+  const board = cob ? FIT_W - 2 * zone : Math.max(FIT_W - 2 * zone, segs * look.segment * minPitch(look));
+  return { zone, segs, board, width: board + 2 * zone };
+}
+
+/**
+ * LEDs sit on their own grid: one LED exactly in the middle of its section, several evenly spaced with
+ * half a pitch to the section ends; IC, capacitor and resistor go into the gaps between LEDs.
+ */
+function FitStrip({ look, channels }: { look: StripLook; channels: Channels }) {
+  const w = look.widthMm;
+  const pcb = BOARD[look.pcb];
+  const cob = look.led === 'cob';
+  const { zone, segs, board } = fitBoard(look);
+  const x0 = zone;
+  const x1 = zone + board;
+  const secLen = board / segs;
   const parts: ReactNode[] = [];
-  let arrowAt: number | null = null;
-  for (let s = 0; s < segs; s++) {
-    const a = zone + s * segLen + (s > 0 ? 1.6 : 0);
-    const b = zone + (s + 1) * segLen - (s < segs - 1 ? 1.6 : 0);
-    const { gap, items } = layout(segmentParts(look), look, a, b, k);
-    if (s === 0 && gap >= 3.2 && !cob) arrowAt = a + gap / 2 - 1.4;
-    items.forEach((it, i) => parts.push(<Part key={`${s}-${i}`} kind={it.kind} x={it.x} cy={cy} look={look} channels={channels} k={k} />));
+  let arrow: { x: number; y: number } | null = null;
+  if (cob) {
+    const rows = padRows(look);
+    const cy = (rows.at(-1)!.y + rows.at(-2)!.y) / 2;
+    layout(segmentParts(look), look, x0 + 3, x1 - 3, 0.62).items.forEach((it, i) =>
+      parts.push(<Part key={i} kind={it.kind} x={it.x} cy={cy} look={look} channels={channels} k={0.62} />),
+    );
+    arrow = { x: (x0 + x1) / 2 - 1.4, y: w * 0.13 };
+  } else {
+    const n = look.segment;
+    const ledW = itemWidth('led', look);
+    const pitch = secLen / n;
+    const before = Math.ceil(n / 2);
+    for (let s = 0; s < segs; s++) {
+      const start = x0 + s * secLen;
+      const centers = Array.from({ length: n }, (_, i) => start + (i + 0.5) * pitch);
+      centers.forEach((c, i) => parts.push(<Led key={`${s}l${i}`} x={c - ledW / 2} cy={w / 2} look={look} channels={channels} />));
+      const gapMid = (i: number) => (centers[i]! + centers[i + 1]!) / 2;
+      if (n === 1) {
+        parts.push(<Passive key={`${s}c`} x={centers[0]! + ledW / 2 + 0.5} cy={w / 2} kind="cap" />);
+      } else if (look.ic) {
+        const m = gapMid(before - 1);
+        const group = WIDTH_CAP + 0.5 + WIDTH_IC;
+        parts.push(<Passive key={`${s}c`} x={m - group / 2} cy={w / 2} kind="cap" />);
+        parts.push(<Ic key={`${s}i`} x={m - group / 2 + WIDTH_CAP + 0.5} cy={w / 2} />);
+      } else {
+        parts.push(<Passive key={`${s}r`} x={gapMid(n - 2) - WIDTH_CAP / 2} cy={w / 2} kind="res" />);
+      }
+      if (s === 0) arrow = n === 1 ? { x: (x0 + 2.2 + centers[0]! - ledW / 2) / 2 - 1.4, y: w / 2 } : { x: gapMid(0) - 1.4, y: w / 2 };
+    }
   }
-  if (cob) arrowAt = FIT_W / 2 - 1.4;
   return (
     <>
-      <rect x={0} y={0} width={FIT_W} height={w} fill={board.fill} stroke={board.edge} strokeWidth={0.15} />
-      {cob && <CobBand look={look} channels={channels} length={FIT_W} />}
-      <Pads look={look} x={0} side="in" />
-      <Pads look={look} x={FIT_W} side="out" />
+      <rect x={x0} y={0} width={board} height={w} fill={pcb.fill} stroke={pcb.edge} strokeWidth={0.15} />
+      {cob && (
+        <g transform={`translate(${x0} 0)`}>
+          <CobBand look={look} channels={channels} length={board} />
+        </g>
+      )}
+      <Pads look={look} x={x0} side="in" />
+      <Pads look={look} x={x1} side="out" />
       {Array.from({ length: segs - 1 }, (_, i) => (
-        <Pads key={i} look={look} x={zone + (i + 1) * segLen} side="cut" />
+        <Pads key={i} look={look} x={x0 + (i + 1) * secLen} side="cut" />
       ))}
       {parts}
-      {arrowAt !== null && (
-        <Arrow x={arrowAt} cy={cob ? w * 0.13 : look.segment === 1 ? w / 2 : Math.min(w / 2 - 3.3, 1.2) + 0.3} ink={board.ink} />
-      )}
+      {arrow && <Arrow x={arrow.x} cy={arrow.y} ink={pcb.ink} />}
     </>
   );
 }
@@ -399,7 +471,7 @@ export function StripDrawing({
   className?: string;
 }) {
   const scale = ledsPerM !== undefined;
-  const vw = scale ? SCALE_MM : FIT_W;
+  const vw = scale ? SCALE_MM : fitBoard(look).width;
   const top = scale ? 0.6 : (FIT_H - look.widthMm) / 2;
   const vh = scale ? look.widthMm + 6 : FIT_H;
   return (
