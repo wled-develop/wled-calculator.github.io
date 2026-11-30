@@ -46,7 +46,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["GND", "DIN", "+5V"],
+        "led": "5050-4",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "ws2812b-eco-5v",
@@ -93,7 +101,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 8,
+        "pins": ["GND", "DIN", "+5V"],
+        "led": "5050-4",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "ws2813-5v",
@@ -140,7 +156,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 12,
+        "pins": ["GND", "BI", "DI", "+5V"],
+        "led": "5050-6",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "sk6812-rgbw-5v",
@@ -187,7 +211,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["GND", "DIN", "+5V"],
+        "led": "5050-4",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "ws2812-mini-5v",
@@ -222,7 +254,15 @@
           "injMaxCurrent": 3
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 5,
+        "pins": ["GND", "DI", "+5V"],
+        "led": "2020",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "apa102-5v",
@@ -257,7 +297,15 @@
           "injMaxCurrent": 4.5
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 12,
+        "pins": ["GND", "DI", "CI", "+5V"],
+        "led": "5050-6",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "ws2815-12v",
@@ -304,7 +352,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "black",
+        "widthMm": 12,
+        "pins": ["GND", "BI", "DI", "+12V"],
+        "led": "5050-6",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "ws2815-eco-12v",
@@ -351,7 +407,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["GND", "BI", "DI", "+12V"],
+        "led": "5050-6",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "ws2811-12v",
@@ -398,7 +462,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["+12V", "DI", "GND"],
+        "led": "5050-6",
+        "ic": true,
+        "segment": 3
+      }
     },
     {
       "id": "sk6812-rgbw-12v",
@@ -445,7 +517,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["+12V", "DIN", "GND"],
+        "led": "5050-4",
+        "ic": false,
+        "segment": 3
+      }
     },
     {
       "id": "ws2814-rgbw-12v",
@@ -492,7 +572,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["12V", "DI", "GND"],
+        "led": "5050-8",
+        "ic": true,
+        "segment": 3
+      }
     },
     {
       "id": "ws2811-24v",
@@ -539,7 +627,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["+24V", "DI", "GND"],
+        "led": "5050-6",
+        "ic": true,
+        "segment": 6
+      }
     },
     {
       "id": "ws2814-rgbw-24v",
@@ -586,7 +682,15 @@
           "injMaxCurrent": 6
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["24V", "DI", "GND"],
+        "led": "5050-8",
+        "ic": true,
+        "segment": 6
+      }
     },
     {
       "id": "cob-rgb-12v",
@@ -621,7 +725,15 @@
           }
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["12V+", "", "DI", "GND"],
+        "led": "cob",
+        "ic": true,
+        "segment": 12
+      }
     },
     {
       "id": "cob-rgb-24v",
@@ -656,7 +768,15 @@
           }
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["24V+", "", "DI", "GND"],
+        "led": "cob",
+        "ic": true,
+        "segment": 12
+      }
     },
     {
       "id": "cob-rgbw-24v",
@@ -691,7 +811,15 @@
           }
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 12,
+        "pins": ["24V+", "", "DI", "GND"],
+        "led": "cob",
+        "ic": true,
+        "segment": 14
+      }
     },
     {
       "id": "string-ws2811-5v",
@@ -819,7 +947,15 @@
           "injMaxCurrent": 4.5
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 12,
+        "pins": ["+12V", "DIN", "BIN", "GND"],
+        "led": "5050-10",
+        "ic": true,
+        "segment": 3
+      }
     },
     {
       "id": "ws2805-rgbcct-24v",
@@ -854,7 +990,15 @@
           "injMaxCurrent": 4.5
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 12,
+        "pins": ["+24V", "DIN", "BIN", "GND"],
+        "led": "5050-10",
+        "ic": true,
+        "segment": 6
+      }
     },
     {
       "id": "apa106-5v",
@@ -915,7 +1059,15 @@
           "injMaxCurrent": 4.5
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "black",
+        "widthMm": 12,
+        "pins": ["GND", "DI", "CI", "+5V"],
+        "led": "5050-6",
+        "ic": false,
+        "segment": 1
+      }
     },
     {
       "id": "ws2818-12v",
@@ -950,7 +1102,15 @@
           "injMaxCurrent": 4.5
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["12V", "DI", "BI", "GND"],
+        "led": "5050-6",
+        "ic": true,
+        "segment": 3
+      }
     },
     {
       "id": "tm1814-rgbw-12v",
@@ -985,7 +1145,15 @@
           "injMaxCurrent": 4.5
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["+12V", "DI", "GND"],
+        "led": "5050-8",
+        "ic": true,
+        "segment": 3
+      }
     },
     {
       "id": "pixel-ws2818-12v",
@@ -1046,7 +1214,15 @@
           }
         }
       ],
-      "injMaxCurrent": null
+      "injMaxCurrent": null,
+      "look": {
+        "pcb": "white",
+        "widthMm": 10,
+        "pins": ["5V+", "", "DI", "GND"],
+        "led": "cob",
+        "ic": false,
+        "segment": 1
+      }
     }
   ]
 }

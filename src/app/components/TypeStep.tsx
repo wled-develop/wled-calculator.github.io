@@ -79,11 +79,11 @@ export function TypeStep({ selected, onPick }: { selected: string | null; onPick
               data-led={l.id}
               onClick={() => onPick(l)}
             >
-              <span className="card-body p-2 d-flex gap-2 align-items-center">
-                <span className="wled-thumb-box" aria-hidden="true">
-                  <StripThumb led={l} />
-                </span>
-                <span className="min-w-0">
+              <span className="wled-thumb-box" aria-hidden="true">
+                <StripThumb led={l} />
+              </span>
+              <span className="card-body p-2">
+                <span className="d-block">
                   <span className="d-block fw-semibold">{l.name}</span>
                   <span className="d-flex flex-wrap gap-1 my-1">
                     <span className="badge text-bg-secondary">{l.voltage} V</span>

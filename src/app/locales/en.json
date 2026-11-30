@@ -55,7 +55,9 @@
     "count": "Number of LEDs (physical)",
     "countHelp": "Always the number of single LEDs, even if 12/24 V strips control several LEDs together.",
     "cobHelp": "For COB strips the number of RGB(W) LEDs: 720 LEDs/m RGB are 240 RGB LEDs/m.",
-    "pixels": "In WLED you enter about {{pixels}} LEDs: this type controls {{group}} LEDs together."
+    "pixels": "In WLED you enter about {{pixels}} LEDs: this type controls {{group}} LEDs together.",
+    "scaleCaption": "10 cm of strip to scale at {{density}} LEDs/m. Cut at the dashed lines, after every LED.",
+    "scaleCaptionGroup": "10 cm of strip to scale at {{density}} LEDs/m. Cut only at the dashed lines: every {{segment}} LEDs, i.e. every {{cm}} cm."
   },
   "invalid": {
     "positive": "Please enter a number greater than 0.",

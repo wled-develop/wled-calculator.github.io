@@ -18,6 +18,25 @@ const density = z.object({
   note: text.optional(),
 });
 
+/**
+ * How a strip or COB type looks, for the drawing on the type card and the to-scale preview (CAL-20).
+ * Drawn by src/app/components/StripDrawing.tsx; descriptive only, never enters the calculation.
+ */
+const look = z.object({
+  /** colour of the circuit board */
+  pcb: z.enum(['white', 'black']),
+  /** strip width in mm */
+  widthMm: z.number().min(4).max(16),
+  /** pad labels at the input end, top to bottom; for COB '' separates the pads above and below the light band */
+  pins: z.array(z.string().max(5)).min(2).max(5),
+  /** LED package: 5050 with 4/6/8/10 legs, 2020 (mini) or a continuous COB band */
+  led: z.enum(['5050-4', '5050-6', '5050-8', '5050-10', '2020', 'cob']),
+  /** separate driver IC per segment (WS2811, WS2814, WS2805 …); false = IC inside every LED */
+  ic: z.boolean(),
+  /** LEDs between two cut points */
+  segment: z.number().int().positive(),
+});
+
 export const ledTypeSchema = z
   .object({
     /** stable id, used in shared links (?led=…) and for the product image src/assets/strips/<id>.webp */
@@ -46,7 +65,12 @@ export const ledTypeSchema = z
     densities: z.array(density),
     /** max. current of one end injection when the type has no densities (single LEDs, pixel strings) */
     injMaxCurrent: z.number().positive().nullable(),
+    look: look.optional(),
   })
+  .refine((l) => (l.form === 'strip' || l.form === 'cob') === (l.look !== undefined), {
+    message: 'strip and COB types need look, other forms must not have it',
+  })
+  .refine((l) => !l.look || (l.look.led === 'cob') === (l.form === 'cob'), { message: 'look.led cob only for form cob' })
   .refine((l) => l.densities.length > 0 !== (l.injMaxCurrent !== null), {
     message: 'either densities or injMaxCurrent must be given',
   })

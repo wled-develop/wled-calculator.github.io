@@ -55,7 +55,9 @@
     "count": "Anzahl der LEDs (physikalisch)",
     "countHelp": "Immer die Zahl der einzelnen LEDs, auch wenn bei 12/24 V mehrere LEDs gemeinsam angesteuert werden.",
     "cobHelp": "Bei COB-Streifen die Zahl der RGB(W)-LEDs: 720 LEDs/m RGB sind 240 RGB-LEDs/m.",
-    "pixels": "In WLED tragen Sie etwa {{pixels}} LEDs ein: Bei diesem Typ werden je {{group}} LEDs gemeinsam angesteuert."
+    "pixels": "In WLED tragen Sie etwa {{pixels}} LEDs ein: Bei diesem Typ werden je {{group}} LEDs gemeinsam angesteuert.",
+    "scaleCaption": "10 cm Streifen im Maßstab bei {{density}} LEDs/m. Schneiden an den gestrichelten Linien, nach jeder LED.",
+    "scaleCaptionGroup": "10 cm Streifen im Maßstab bei {{density}} LEDs/m. Schneiden nur an den gestrichelten Linien: alle {{segment}} LEDs, also alle {{cm}} cm."
   },
   "invalid": {
     "positive": "Bitte eine Zahl größer als 0 eingeben.",

@@ -5,6 +5,7 @@ import { type ColorId, colorsFor, hasDensities, type LedType, TABLES } from '../
 import { fmt } from '../format';
 import { type CalcState, recommendedDropIndex } from '../state';
 import { NumberField, Segmented } from './fields';
+import { StripDrawing } from './StripDrawing';
 
 export interface StepProps {
   s: CalcState;
@@ -50,6 +51,23 @@ export function AmountStep({ s, set, led, r }: StepProps) {
             {s.mode === 'count' ? t('amount.densityForInjection') : t('amount.densityHelp')}
           </div>
         </div>
+      )}
+      {dens && led.look && (
+        <figure className="mb-0" data-testid="strip-scale">
+          <StripDrawing
+            className="wled-strip-scale"
+            look={led.look}
+            channels={led.channels}
+            ledsPerM={s.ledsPerM ?? led.densities[0]!.ledsPerM}
+          />
+          <figcaption className="form-text mt-0">
+            {t(led.look.segment > 1 ? 'amount.scaleCaptionGroup' : 'amount.scaleCaption', {
+              density: s.ledsPerM ?? led.densities[0]!.ledsPerM,
+              segment: led.look.segment,
+              cm: fmt((led.look.segment * 100) / (s.ledsPerM ?? led.densities[0]!.ledsPerM), lang, 1, 0),
+            })}
+          </figcaption>
+        </figure>
       )}
       {dens && s.mode === 'length' ? (
         <NumberField
