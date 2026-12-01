@@ -107,7 +107,7 @@
     "ledsAt_other": "{{formatted}} LEDs, {{v}} V",
     "current": "Current",
     "psu": "Power supply at least",
-    "psuSub": "{{a}} incl. 0.5 A for the controller, no reserve",
+    "psuSub": "{{a}} incl. 0.5 A for the controller; LED values with approx. 10 % margin",
     "standby": "Standby (LEDs off)",
     "supply": "Supply wire PSU → strip ({{m}})",
     "supplyToDist": "Supply wire PSU → distribution ({{m}})",

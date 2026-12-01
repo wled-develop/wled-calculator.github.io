@@ -107,7 +107,7 @@
     "ledsAt_other": "{{formatted}} LEDs, {{v}} V",
     "current": "Strom",
     "psu": "Netzteil mindestens",
-    "psuSub": "{{a}} inkl. 0,5 A für den Controller, ohne Reserve",
+    "psuSub": "{{a}} inkl. 0,5 A für den Controller; LED-Werte mit ca. 10 % Reserve",
     "standby": "Standby (LEDs aus)",
     "supply": "Zuleitung Netzteil → Streifen ({{m}})",
     "supplyToDist": "Zuleitung Netzteil → Stromverteilung ({{m}})",
