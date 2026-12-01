@@ -295,6 +295,10 @@
         {
           "ledsPerM": 60,
           "injMaxCurrent": 4.5
+        },
+        {
+          "ledsPerM": 144,
+          "injMaxCurrent": 6
         }
       ],
       "injMaxCurrent": null,
@@ -619,6 +623,10 @@
           "injMaxCurrent": 4.5
         },
         {
+          "ledsPerM": 84,
+          "injMaxCurrent": 4.5
+        },
+        {
           "ledsPerM": 96,
           "injMaxCurrent": 5
         },
@@ -671,6 +679,10 @@
         },
         {
           "ledsPerM": 72,
+          "injMaxCurrent": 4.5
+        },
+        {
+          "ledsPerM": 84,
           "injMaxCurrent": 4.5
         },
         {
@@ -988,6 +1000,10 @@
         {
           "ledsPerM": 60,
           "injMaxCurrent": 4.5
+        },
+        {
+          "ledsPerM": 84,
+          "injMaxCurrent": 4.5
         }
       ],
       "injMaxCurrent": null,
@@ -1057,6 +1073,10 @@
         {
           "ledsPerM": 60,
           "injMaxCurrent": 4.5
+        },
+        {
+          "ledsPerM": 144,
+          "injMaxCurrent": 6
         }
       ],
       "injMaxCurrent": null,
@@ -1100,6 +1120,14 @@
         {
           "ledsPerM": 60,
           "injMaxCurrent": 4.5
+        },
+        {
+          "ledsPerM": 72,
+          "injMaxCurrent": 4.5
+        },
+        {
+          "ledsPerM": 96,
+          "injMaxCurrent": 5
         }
       ],
       "injMaxCurrent": null,

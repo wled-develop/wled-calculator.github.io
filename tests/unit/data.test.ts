@@ -3,7 +3,7 @@ import { colorsFor, LEDS, TABLES } from '../../src/core/data';
 import { ledsFileSchema, tablesSchema } from '../../src/core/schema';
 import tablesJson from '../../data/tables.json';
 import ledsJson from '../../data/leds.json';
-import { LEGACY_DATASET_FIXED } from './legacyHarness';
+import { LEGACY_DATASET_FIXED, legacyDensities } from './legacyHarness';
 
 /** data/leds.json and data/tables.json carry the legacy numbers unchanged (hard rule 2) */
 const legacy = JSON.parse(LEGACY_DATASET_FIXED);
@@ -49,8 +49,9 @@ describe('LED data', () => {
         continue;
       }
       const n = TRUNCATED.has(l.id) ? 2 : dens.length;
-      expect(l.densities.map((d) => d.ledsPerM)).toEqual(dens.slice(0, n));
-      expect(l.densities.map((d) => d.injMaxCurrent)).toEqual(L.curr_inj[i].slice(0, n));
+      // densities added later (deviation A6) are checked in parity.test.ts
+      expect(legacyDensities(l).map((d) => d.ledsPerM)).toEqual(dens.slice(0, n));
+      expect(legacyDensities(l).map((d) => d.injMaxCurrent)).toEqual(L.curr_inj[i].slice(0, n));
       if (TRUNCATED.has(l.id)) {
         expect(L.ledspm_labels[i]).toHaveLength(2);
         expect(L.curr_inj[i]).toHaveLength(2);

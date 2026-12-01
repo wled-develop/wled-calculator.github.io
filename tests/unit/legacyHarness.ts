@@ -14,6 +14,23 @@ export const LEGACY_DATASET_A1 = LEGACY_DATASET_RAW.replace('23.6, 21,4,', '23.6
 /** density "74" LEDs/m was a mix-up with 72 LEDs/m (deviation A5, owner 2026-11-30); labels stay untouched */
 export const LEGACY_DATASET_FIXED = LEGACY_DATASET_A1.replace(/"ledspm": \[.*\],/, (row) => row.replace(/\b74\b/g, '72'));
 
+/**
+ * Densities added after the legacy page (deviation A6, owner 2026-11-30): offered on the market; power is
+ * measured per LED, so only the end-injection current is new. The legacy page cannot compute them.
+ */
+export const ADDED_DENSITIES: Readonly<Record<string, readonly number[]>> = {
+  'sk9822-5v': [144],
+  'apa102-5v': [144],
+  'ws2818-12v': [72, 96],
+  'ws2805-rgbcct-24v': [84],
+  'ws2814-rgbw-24v': [84],
+  'ws2811-24v': [84],
+};
+
+/** the densities of a type that the legacy page also offers, in legacy order */
+export const legacyDensities = <D extends { ledsPerM: number }>(l: { id: string; densities: readonly D[] }) =>
+  l.densities.filter((d) => !(ADDED_DENSITIES[l.id] ?? []).includes(d.ledsPerM));
+
 export interface LegacyCase {
   type: number;
   color: number;

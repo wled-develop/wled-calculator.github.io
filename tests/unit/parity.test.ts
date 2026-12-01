@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { calculate, type CalcInput } from '../../src/core/calc';
 import { COLOR_IDS, LEDS, TABLES } from '../../src/core/data';
-import { createLegacy, LEGACY_DATASET_A1, LEGACY_DATASET_RAW, type LegacyCase, type LegacyOutput, mulberry32 } from './legacyHarness';
+import {
+  createLegacy,
+  LEGACY_DATASET_A1,
+  LEGACY_DATASET_RAW,
+  ADDED_DENSITIES,
+  legacyDensities,
+  type LegacyCase,
+  type LegacyOutput,
+  mulberry32,
+} from './legacyHarness';
 
 /**
  * Parity with the legacy CalcResults() (AGENTS.md hard rule 2). The legacy page runs unchanged in jsdom;
@@ -19,7 +28,11 @@ function toInput(c: LegacyCase): CalcInput {
     mode: c.mode,
     count: c.count,
     lengthM: c.lengthM,
-    density: c.density,
+    // the case carries the legacy density index; added densities (A6) shift the indices of some types
+    density: Math.max(
+      0,
+      led.densities.findIndex((d) => d.ledsPerM === legacyDensities(led)[c.density]?.ledsPerM),
+    ),
     wireCm: c.wireCm,
     temperature: c.temperature,
     maxDrop: c.maxDrop,
@@ -65,7 +78,7 @@ function randomCase(rnd: () => number): LegacyCase {
   const pick = <T>(xs: readonly T[]) => xs[Math.floor(rnd() * xs.length)]!;
   const type = Math.floor(rnd() * LEDS.length);
   const led = byLegacy.get(type)!;
-  const dens = led.densities.length;
+  const dens = legacyDensities(led).length;
   return {
     type,
     color: Math.floor(rnd() * 6),
@@ -200,4 +213,18 @@ describe('deviation A5: density 74 LEDs/m is 72 LEDs/m', () => {
     expect(differing).toBeGreaterThan(0);
     expect(LEDS.some((l) => l.densities.some((d) => d.ledsPerM === 74))).toBe(false);
   }, 120_000);
+});
+
+describe('deviation A6: densities added after the legacy page', () => {
+  it.each(Object.entries(ADDED_DENSITIES))('%s computes the added densities', (id, added) => {
+    const led = LEDS.find((l) => l.id === id)!;
+    for (const ledsPerM of added) {
+      const density = led.densities.findIndex((d) => d.ledsPerM === ledsPerM);
+      expect(density).toBeGreaterThan(-1);
+      const r = calculate({ ...toInput(randomCase(mulberry32(ledsPerM))), led, mode: 'length', lengthM: 5, density });
+      expect(r.leds).toBe(Math.ceil(ledsPerM * 5));
+      expect(r.injectionMaxCurrent).toBe(led.densities[density]!.injMaxCurrent);
+      expect(JSON.stringify(r)).not.toMatch(/NaN/);
+    }
+  });
 });
