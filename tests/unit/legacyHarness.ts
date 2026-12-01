@@ -25,6 +25,7 @@ export const ADDED_DENSITIES: Readonly<Record<string, readonly number[]>> = {
   'ws2805-rgbcct-24v': [84],
   'ws2814-rgbw-24v': [84],
   'ws2811-24v': [84],
+  'tm1814-rgbw-12v': [96],
 };
 
 /** the densities of a type that the legacy page also offers, in legacy order */

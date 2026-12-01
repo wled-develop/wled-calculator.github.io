@@ -1171,6 +1171,10 @@
         {
           "ledsPerM": 60,
           "injMaxCurrent": 4.5
+        },
+        {
+          "ledsPerM": 96,
+          "injMaxCurrent": 5
         }
       ],
       "injMaxCurrent": null,
