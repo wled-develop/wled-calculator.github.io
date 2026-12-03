@@ -161,6 +161,26 @@
   stroke: #90a4ae;
   stroke-width: 1;
 }
+/* bus bars in the distribution, junctions and fuse blades */
+.wled-d-bus {
+  stroke-width: 4;
+}
+.wled-d-node-pos {
+  fill: #c0392b;
+}
+.wled-d-node-gnd {
+  fill: var(--bs-body-color);
+}
+.wled-d-blade {
+  fill: #b0bec5;
+  stroke: #607d8b;
+  stroke-width: 0.6;
+}
+.wled-d-pad-data {
+  fill: #b0bec5;
+  stroke: #78909c;
+  stroke-width: 0.6;
+}
 /* solder pads where a wire pair is soldered to the strip */
 .wled-d-pad {
   fill: #d4a537;
@@ -234,9 +254,7 @@
 .wled-diagram-scroll {
   overflow-x: auto;
   max-width: 100%;
-  svg {
-    min-width: 440px;
-  }
+  /* min-width of the sketch is set inline: 440 px at the base width, more for wide sketches */
 }
 // examples: readable line length, pictures not wider than the text
 .wled-examples {

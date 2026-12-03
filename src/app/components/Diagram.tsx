@@ -33,34 +33,75 @@ function ledLight(color: ColorId, i: number, count: number): string {
 }
 
 /** geometry shared by all parts of the sketch */
-const W = 560;
+const W_MIN = 560; // width of the sketch; it grows when many cut points need room for an LED in between
+const SEG_MIN = 56; // smallest distance between two cut points: pads, +V wire and at least one LED
 const STRIP_Y = 30;
-const STRIP_H = 36;
-const PAD_Y = STRIP_Y + STRIP_H - 10; // top of the solder pads on the strip
-const PAD_CY = PAD_Y + 3.5; // where the wires end (under the pad)
+const STRIP_H = 32;
+const PAD_P = STRIP_Y + 7.5; // centre of the +V pad (top row of a cut point)
+const PAD_N = STRIP_Y + STRIP_H - 7.5; // centre of the −V pad (bottom row)
 const ROW0 = 96; // +V of the supply wire and of injection L1
-const ROW_GAP = 30; // distance between two injections
+const ROW_GAP = 32; // distance between two injections
 const PAIR_GAP = 9; // +V above, −V below
-const WIRE_DX = 6; // +V left of the pad centre, −V right of it
+const UP_DX = 12; // the +V wire rises this far left of the pads, then turns into the top pad
 const rowY = (k: number) => ROW0 + k * ROW_GAP;
 
-/** a pair of wires (+V and −V) from (x0, y) up to the solder pads at padX; the strip covers the wire ends */
-function WirePair({ x0, y, padX, bad }: { x0: number; y: number; padX: number; bad: boolean }) {
-  const xp = padX - WIRE_DX;
-  const xn = padX + WIRE_DX;
-  const dash = bad ? ' wled-d-badline' : '';
+/** horizontal line from x1 to x2 at y that jumps over the vertical lines at `hops` (not connected) */
+function hopPath(x1: number, x2: number, y: number, hops: number[]): string {
+  let d = `M${x1} ${y}`;
+  for (const h of hops) d += ` L${h - 4} ${y} A4 4 0 0 1 ${h + 4} ${y}`;
+  return `${d} L${x2} ${y}`;
+}
+
+/**
+ * Blade fuse in its real colour, sitting on a wire at height y: the coloured body with its two metal
+ * blades, which touch the wire at `fuseContacts(x, w)`. The wire is interrupted between the blades.
+ */
+function BladeFuse({ x, y, w, index }: { x: number; y: number; w: number; index: number }) {
+  const s = w / 24;
   return (
     <g>
-      <polyline points={`${x0},${y} ${xp},${y} ${xp},${PAD_CY}`} className={`wled-d-pos${dash}`} />
-      <polyline points={`${x0},${y + PAIR_GAP} ${xn},${y + PAIR_GAP} ${xn},${PAD_CY}`} className={`wled-d-gnd${dash}`} />
+      <rect x={x + 3 * s} y={y - 8 * s} width={4 * s} height={8 * s} className="wled-d-blade" />
+      <rect x={x + 17 * s} y={y - 8 * s} width={4 * s} height={8 * s} className="wled-d-blade" />
+      <rect x={x} y={y - 21 * s} width={w} height={13 * s} rx={2 * s} fill={FUSE_FILL[index]} stroke="#455a64" />
+    </g>
+  );
+}
+const fuseContacts = (x: number, w: number) => [x + (5 * w) / 24, x + (19 * w) / 24] as const;
+
+/** solder pads of one cut point (or strip end) at x = c: +V top, data middle, −V bottom */
+function Pads({ c }: { c: number }) {
+  return (
+    <g>
+      <rect x={c - 4} y={PAD_P - 3.5} width="8" height="7" rx="1" className="wled-d-pad" />
+      <rect x={c - 3} y={STRIP_Y + STRIP_H / 2 - 2.5} width="6" height="5" rx="1" className="wled-d-pad-data" />
+      <rect x={c - 4} y={PAD_N - 3.5} width="8" height="7" rx="1" className="wled-d-pad" />
+    </g>
+  );
+}
+
+/**
+ * The wire pair (+V and −V) from (x0, y) to the pads at c: −V rises straight into the bottom pad,
+ * +V rises left of the pads and turns into the top pad, like a soldered wire. `gap` interrupts +V
+ * for a fuse.
+ */
+function WirePair({ x0, y, c, bad, gap }: { x0: number; y: number; c: number; bad: boolean; gap?: readonly [number, number] | undefined }) {
+  const dash = bad ? ' wled-d-badline' : '';
+  const xp = c - UP_DX;
+  const start = gap ? gap[1] : x0;
+  return (
+    <g>
+      {gap && <line x1={x0} y1={y} x2={gap[0]} y2={y} className="wled-d-pos" />}
+      <polyline points={`${start},${y} ${xp},${y} ${xp},${PAD_P} ${c},${PAD_P}`} className={`wled-d-pos${dash}`} />
+      <polyline points={`${x0},${y + PAIR_GAP} ${c},${y + PAIR_GAP} ${c},${PAD_N}`} className={`wled-d-gnd${dash}`} />
     </g>
   );
 }
 
 /**
  * System sketch as SVG (CAL-05, CAL-26): replaces the legacy System*.jpg pictures with a drawing that
- * shows the real numbers, in the UI language, for 1 to 12 injections. Every connection is drawn as a
- * pair of wires (+V red, −V in the text colour) that ends on solder pads on the strip.
+ * shows the real numbers, in the UI language, for 1 to 12 injections. Every connection is a pair of
+ * wires (+V red, −V in the text colour) soldered to the pads of a cut point between two LEDs or at the
+ * strip end; the distribution shows its +V and −V bus bars.
  */
 export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; noEnd: boolean }) {
   const { t, i18n } = useTranslation();
@@ -68,32 +109,71 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
   const multi = r.injectionPlanning;
   const n = multi ? r.injections.length : 1;
   const distX = 200;
-  const distW = 56;
-  const stripX = multi ? 290 : 236;
-  const stripW = W - stripX - 6;
+  const distW = 84;
+  const busP = distX + 10; // +V bus bar
+  const busN = distX + distW - 14; // −V bus bar
+  const stripX = multi ? 310 : 236;
+  const pos = injectionPositions(n, noEnd);
+  const minStep = Math.min(1, ...pos.slice(1).map((p, k) => p - pos[k]!));
+  const stripW = Math.max(W_MIN - stripX - 6, Math.ceil(SEG_MIN / minStep));
+  const W = stripX + stripW + 6;
   const supplyEnd = multi ? distX : stripX;
-  const dimY = rowY(0) + PAIR_GAP + 40;
-  const H = Math.max(rowY(n - 1) + PAIR_GAP + 16, dimY + 22);
+  const y0 = rowY(0);
+  const yLast = rowY(n - 1);
+  const dimY = y0 + PAIR_GAP + 40;
+  const H = Math.max(yLast + PAIR_GAP + 18, dimY + 22);
   const supplyOk = r.supply.ok;
   const mainLabel = supplyOk ? `${fmtMm2(r.supply.wire.mm2, lang)} · AWG ${r.supply.wire.awg}` : t('diagram.noSingleWire');
   const fuse = r.supply.fuse;
-  const pos = injectionPositions(n, noEnd);
-  // pads stay on the strip, also for an injection at the very start or end
-  const padX = (p: number) => Math.min(Math.max(stripX + p * stripW, stripX + 16), stripX + stripW - 16);
-  const leds = Math.min(14, Math.max(4, Math.round(stripW / 26)));
-  const ledX = (i: number) => stripX + 14 + (i * (stripW - 28)) / (leds - 1);
-  const y0 = rowY(0);
+  // cut points: at the strip ends the pads sit at the edge, in between at the split of the current
+  const cut = (p: number) => Math.min(Math.max(stripX + p * stripW, stripX + 10), stripX + stripW - 10);
+  const cuts = pos.map(cut);
+  // LEDs about 19 px apart, leaving room at every cut point for the pads and, left of them, the +V wire
+  const slots = Math.max(5, Math.round((stripW - 24) / 19) + 1);
+  const leds = Array.from({ length: slots }, (_, i) => stripX + 12 + (i * (stripW - 24)) / (slots - 1)).filter((x) =>
+    cuts.every((c) => x - c >= 13 || c - x >= UP_DX + 10),
+  );
+  const mainFuseX = 122;
+  const mainFuseW = 26;
+  const mainGap = fuse ? fuseContacts(mainFuseX, mainFuseW) : undefined;
+  const fuseX = distX + 17;
+  const fuseW = 20;
+  const [fuseIn, fuseOut] = fuseContacts(fuseX, fuseW);
 
   return (
     <figure className="wled-diagram mb-0">
       <div className="wled-diagram-scroll" tabIndex={0} role="group" aria-label={t('diagram.scroll')}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="diagram-title" className="w-100 h-auto">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-labelledby="diagram-title"
+          className="w-100 h-auto"
+          style={{ minWidth: Math.round((440 * W) / W_MIN) }}
+        >
           <title id="diagram-title">{multi ? t('diagram.altMulti', { count: n }) : t('diagram.altSingle', { wire: mainLabel })}</title>
           <defs>
             <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M0 0 L10 5 L0 10 z" className="wled-d-arrow" />
             </marker>
           </defs>
+
+          {/* LED strip: one row of LEDs, pads at the cut points */}
+          <rect x={stripX} y={STRIP_Y} width={stripW} height={STRIP_H} rx="3" className="wled-d-strip" />
+          {leds.map((x, i) => (
+            <g key={i}>
+              <rect x={x - 7} y={STRIP_Y + STRIP_H / 2 - 7} width="14" height="14" rx="2" className="wled-d-chip" />
+              <circle cx={x} cy={STRIP_Y + STRIP_H / 2} r="5" fill={ledLight(color, i, leds.length)} />
+              {color === 'rgbw' && <circle cx={x} cy={STRIP_Y + STRIP_H / 2} r="1.8" fill="#fff" />}
+            </g>
+          ))}
+          <text x={stripX + stripW / 2} y={STRIP_Y - 8} textAnchor="middle" className="wled-d-label">
+            {t('diagram.strip', { count: r.leds, formatted: fmt(r.leds, lang, 0) })}
+          </text>
+          {!multi && r.injectionCount > 1 && (
+            <text x={stripX + (stripW + 40) / 2} y={STRIP_Y + STRIP_H + 20} textAnchor="middle" className="wled-d-small wled-d-bad">
+              {t('diagram.needsInjections', { count: r.injectionCount })}
+            </text>
+          )}
 
           {/* power supply with +V and −V terminals on the right */}
           <rect x="6" y={y0 - 26} width="88" height="60" rx="10" className="wled-d-psu" />
@@ -103,29 +183,30 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
           <text x="50" y={y0 + 17} textAnchor="middle" className="wled-d-psu-text">
             {r.voltage} V
           </text>
-
-          {/* supply wire: to the distribution, or straight to the strip */}
-          {multi ? (
-            <>
-              <line x1="94" y1={y0} x2={supplyEnd} y2={y0} className="wled-d-pos" />
-              <line x1="94" y1={y0 + PAIR_GAP} x2={supplyEnd} y2={y0 + PAIR_GAP} className="wled-d-gnd" />
-            </>
-          ) : (
-            <WirePair x0={94} y={y0} padX={padX(0)} bad={false} />
-          )}
           <text x="98" y={y0 - 5} className="wled-d-small">
             +V
           </text>
           <text x="98" y={y0 + PAIR_GAP + 17} className="wled-d-small">
             −V
           </text>
+
+          {/* supply wire: to the distribution, or straight to the strip */}
+          {multi ? (
+            <>
+              <line x1="94" y1={y0} x2={mainGap ? mainGap[0] : busP} y2={y0} className="wled-d-pos" />
+              {mainGap && <line x1={mainGap[1]} y1={y0} x2={busP} y2={y0} className="wled-d-pos" />}
+              <path d={hopPath(94, busN, y0 + PAIR_GAP, [busP])} className="wled-d-gnd" />
+            </>
+          ) : (
+            <WirePair x0={94} y={y0} c={cuts[0]!} bad={false} gap={mainGap} />
+          )}
           {fuse && (
-            <g transform={`translate(126 ${y0 - 9})`}>
-              <rect width="26" height="18" rx="3" fill={FUSE_FILL[fuse.index]} stroke="#455a64" />
-              <text x="13" y="-6" textAnchor="middle" className="wled-d-small">
+            <>
+              <BladeFuse x={mainFuseX} y={y0} w={mainFuseW} index={fuse.index} />
+              <text x={mainFuseX + mainFuseW / 2} y={y0 - 27} textAnchor="middle" className="wled-d-small">
                 {fmt(fuse.rating, lang, 1, 0)} A
               </text>
-            </g>
+            </>
           )}
 
           {/* dimension of the supply wire; numbers are in the caption below (readable on phones) */}
@@ -136,53 +217,37 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
 
           {multi && (
             <>
-              {/* distribution with one fuse per injection; each injection gets its own +V and −V */}
-              {r.injections.map((inj, k) => (
-                <WirePair key={inj.n} x0={distX + distW} y={rowY(k)} padX={padX(pos[k]!)} bad={inj.dropTooHigh || inj.wireOverload} />
-              ))}
-              <rect x={distX} y={y0 - 22} width={distW} height={rowY(n - 1) - y0 + PAIR_GAP + 34} rx="6" className="wled-d-dist" />
-              <text x={distX + distW / 2} y={y0 - 30} textAnchor="middle" className="wled-d-small">
+              {/* distribution: +V bus → one fuse per injection; −V bus → straight out */}
+              <rect x={distX} y={y0 - 26} width={distW} height={yLast - y0 + PAIR_GAP + 40} rx="6" className="wled-d-dist" />
+              <text x={distX + distW / 2} y={y0 - 34} textAnchor="middle" className="wled-d-small">
                 {t('diagram.distribution')}
               </text>
-              {r.injections.map((inj, k) => (
-                <g key={inj.n}>
-                  <rect x={distX + 8} y={rowY(k) - 6} width="20" height="12" rx="2" fill={FUSE_FILL[inj.fuse.index]} stroke="#455a64" />
-                  <line x1={distX + 28} y1={rowY(k)} x2={distX + distW} y2={rowY(k)} className="wled-d-pos" />
-                  <text x={distX + distW + 6} y={rowY(k) - 5} className="wled-d-small">
-                    L{inj.n}
-                  </text>
-                </g>
-              ))}
+              <line x1={busP} y1={y0} x2={busP} y2={yLast} className="wled-d-pos wled-d-bus" />
+              <line x1={busN} y1={y0 + PAIR_GAP} x2={busN} y2={yLast + PAIR_GAP} className="wled-d-gnd wled-d-bus" />
+              {r.injections.map((inj, k) => {
+                const y = rowY(k);
+                return (
+                  <g key={inj.n}>
+                    <line x1={busP} y1={y} x2={fuseIn} y2={y} className="wled-d-pos" />
+                    <path d={hopPath(fuseOut, distX + distW, y, k > 0 ? [busN] : [])} className="wled-d-pos" />
+                    <line x1={busN} y1={y + PAIR_GAP} x2={distX + distW} y2={y + PAIR_GAP} className="wled-d-gnd" />
+                    <circle cx={busP} cy={y} r="3" className="wled-d-node-pos" />
+                    <circle cx={busN} cy={y + PAIR_GAP} r="3" className="wled-d-node-gnd" />
+                    <BladeFuse x={fuseX} y={y} w={fuseW} index={inj.fuse.index} />
+                    <WirePair x0={distX + distW} y={y} c={cuts[k]!} bad={inj.dropTooHigh || inj.wireOverload} />
+                    <text x={distX + distW + 6} y={y - 5} className="wled-d-small">
+                      L{inj.n}
+                    </text>
+                  </g>
+                );
+              })}
             </>
           )}
 
-          {/* LED strip: chips with their light colour on top, solder pads at the bottom edge */}
-          <rect x={stripX} y={STRIP_Y} width={stripW} height={STRIP_H} rx="3" className="wled-d-strip" />
-          {Array.from({ length: leds }, (_, i) => (
-            <g key={i}>
-              <rect x={ledX(i) - 7} y={STRIP_Y + 5} width="14" height="14" rx="2" className="wled-d-chip" />
-              <circle cx={ledX(i)} cy={STRIP_Y + 12} r="5" fill={ledLight(color, i, leds)} />
-              {color === 'rgbw' && <circle cx={ledX(i)} cy={STRIP_Y + 12} r="1.8" fill="#fff" />}
-            </g>
+          {/* pads last, so the wire ends sit under the solder */}
+          {cuts.map((c, k) => (
+            <Pads key={k} c={c} />
           ))}
-          {multi
-            ? r.injections.map((inj, k) => (
-                <g key={inj.n}>
-                  <rect x={padX(pos[k]!) - WIRE_DX - 4} y={PAD_Y} width="8" height="7" rx="1" className="wled-d-pad" />
-                  <rect x={padX(pos[k]!) + WIRE_DX - 4} y={PAD_Y} width="8" height="7" rx="1" className="wled-d-pad" />
-                </g>
-              ))
-            : [-WIRE_DX, WIRE_DX].map((dx) => (
-                <rect key={dx} x={padX(0) + dx - 4} y={PAD_Y} width="8" height="7" rx="1" className="wled-d-pad" />
-              ))}
-          <text x={stripX + stripW / 2} y={STRIP_Y - 8} textAnchor="middle" className="wled-d-label">
-            {t('diagram.strip', { count: r.leds, formatted: fmt(r.leds, lang, 0) })}
-          </text>
-          {!multi && r.injectionCount > 1 && (
-            <text x={stripX + (stripW + 40) / 2} y={STRIP_Y + STRIP_H + 20} textAnchor="middle" className="wled-d-small wled-d-bad">
-              {t('diagram.needsInjections', { count: r.injectionCount })}
-            </text>
-          )}
         </svg>
       </div>
       <figcaption className="small text-body-secondary mt-1">
