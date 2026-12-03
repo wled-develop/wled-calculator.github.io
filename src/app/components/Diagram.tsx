@@ -3,7 +3,7 @@ import type { Lang } from '../../shared';
 import type { CalcResult } from '../../core/calc';
 import type { ColorId } from '../../core/data';
 import { fmt, fmtM, fmtMm2 } from '../format';
-import { FUSE_FILL, injectionPositions } from '../sketch';
+import { FUSE_FILL, injectionPositions, SKETCH_W, stripLayout } from '../sketch';
 
 /** Small blade fuse in its real colour (CAL-25): users recognise the fuse in the shop drawer. */
 export function FuseIcon({ index, size = 22 }: { index: number; size?: number }) {
@@ -33,8 +33,6 @@ function ledLight(color: ColorId, i: number, count: number): string {
 }
 
 /** geometry shared by all parts of the sketch */
-const W_MIN = 560; // width of the sketch; it grows when many cut points need room for an LED in between
-const SEG_MIN = 56; // smallest distance between two cut points: pads, +V wire and at least one LED
 const STRIP_Y = 30;
 const STRIP_H = 32;
 const PAD_P = STRIP_Y + 7.5; // centre of the +V pad (top row of a cut point)
@@ -113,9 +111,7 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
   const busP = distX + 10; // +V bus bar
   const busN = distX + distW - 14; // −V bus bar
   const stripX = multi ? 310 : 236;
-  const pos = injectionPositions(n, noEnd);
-  const minStep = Math.min(1, ...pos.slice(1).map((p, k) => p - pos[k]!));
-  const stripW = Math.max(W_MIN - stripX - 6, Math.ceil(SEG_MIN / minStep));
+  const { stripW, cuts, leds } = stripLayout(stripX, injectionPositions(n, noEnd));
   const W = stripX + stripW + 6;
   const supplyEnd = multi ? distX : stripX;
   const y0 = rowY(0);
@@ -125,14 +121,6 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
   const supplyOk = r.supply.ok;
   const mainLabel = supplyOk ? `${fmtMm2(r.supply.wire.mm2, lang)} · AWG ${r.supply.wire.awg}` : t('diagram.noSingleWire');
   const fuse = r.supply.fuse;
-  // cut points: at the strip ends the pads sit at the edge, in between at the split of the current
-  const cut = (p: number) => Math.min(Math.max(stripX + p * stripW, stripX + 10), stripX + stripW - 10);
-  const cuts = pos.map(cut);
-  // LEDs about 19 px apart, leaving room at every cut point for the pads and, left of them, the +V wire
-  const slots = Math.max(5, Math.round((stripW - 24) / 19) + 1);
-  const leds = Array.from({ length: slots }, (_, i) => stripX + 12 + (i * (stripW - 24)) / (slots - 1)).filter((x) =>
-    cuts.every((c) => x - c >= 13 || c - x >= UP_DX + 10),
-  );
   const mainFuseX = 122;
   const mainFuseW = 26;
   const mainGap = fuse ? fuseContacts(mainFuseX, mainFuseW) : undefined;
@@ -148,7 +136,7 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
           role="img"
           aria-labelledby="diagram-title"
           className="w-100 h-auto"
-          style={{ minWidth: Math.round((440 * W) / W_MIN) }}
+          style={{ minWidth: Math.round((440 * W) / SKETCH_W) }}
         >
           <title id="diagram-title">{multi ? t('diagram.altMulti', { count: n }) : t('diagram.altSingle', { wire: mainLabel })}</title>
           <defs>
