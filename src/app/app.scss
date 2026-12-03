@@ -122,6 +122,7 @@
 .wled-d-gnd {
   stroke: var(--bs-body-color);
   stroke-width: 2.5;
+  fill: none;
 }
 .wled-d-pos {
   stroke: #c0392b;
@@ -155,16 +156,20 @@
   stroke: var(--bs-body-color);
   stroke-width: 1.5;
 }
-.wled-d-led {
-  stroke: #607d8b;
+.wled-d-chip {
+  fill: #f5f5f5;
+  stroke: #90a4ae;
   stroke-width: 1;
+}
+/* solder pads where a wire pair is soldered to the strip */
+.wled-d-pad {
+  fill: #d4a537;
+  stroke: #8d6e1f;
+  stroke-width: 0.8;
 }
 .wled-d-dist {
   fill: var(--bs-secondary-bg);
   stroke: var(--bs-secondary-color);
-}
-.wled-d-node {
-  fill: #c0392b;
 }
 
 // result bar on phones and tablets (CAL-02)
