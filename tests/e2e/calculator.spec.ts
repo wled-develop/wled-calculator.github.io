@@ -13,6 +13,7 @@ const INJ = 'led=ws2812b-5v&m=10&d=60&c=rgb&w=150&std=eu';
 const VIEWS = [
   { name: 'result', path: `/?${INJ}`, ready: 'Ergebnis' },
   { name: 'injections', path: `/?${INJ}`, ready: 'Ergebnis', click: 'plan-injections' },
+  { name: 'compact', path: `/?${INJ}&view=compact`, ready: 'Ergebnis' },
   { name: 'examples', path: '/examples_de.html', ready: null },
 ] as const;
 
@@ -69,9 +70,9 @@ test('phones: result bar jumps to the result (CAL-02)', async ({ page, isMobile 
 });
 
 test('no horizontal scrolling in any view (G-06)', async ({ page }) => {
-  for (const path of ['/?lang=de', `/?${INJ}&lang=de`, '/examples_de.html']) {
+  for (const path of ['/?lang=de', `/?${INJ}&lang=de`, `/?${INJ}&view=compact&lang=de`, '/examples_de.html']) {
     await page.goto(path);
-    if (path.includes('led=')) await page.getByTestId('plan-injections').click();
+    if (path.includes('led=') && !path.includes('view=compact')) await page.getByTestId('plan-injections').click();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
@@ -124,4 +125,29 @@ test('no request to external hosts on the examples page (G-24)', async ({ page }
   await page.goto('/examples_de.html');
   await page.waitForLoadState('networkidle');
   expect(external).toEqual([]);
+});
+
+test('compact view (CAL-33): switch, pick a type by keyboard, link and reload keep the view', async ({ page }) => {
+  await page.goto(`/?${INJ}&lang=de`);
+  const power = await page.getByTestId('power').textContent();
+  await page.getByRole('button', { name: 'Kompakt' }).click();
+  await expect(page).toHaveURL(/view=compact/);
+  // same calculation, injections as a table, sketch folded
+  await expect(page.getByTestId('power')).toHaveText(power!);
+  await expect(page.locator('[data-testid^="inj-"]')).toHaveCount(4);
+  await expect(page.getByTestId('c-sketch')).not.toHaveAttribute('open');
+  // type picker: search, arrows, Enter; the list is accessible while open
+  await page.getByTestId('type-picker').click();
+  await page.keyboard.type('2815');
+  await expect(page.locator('[data-led-option]')).toHaveCount(2);
+  await axe(page);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/led=ws2815-12v/);
+  await expect(page.getByTestId('type-picker')).toBeFocused();
+  // the browser remembers the view, also without the parameter
+  await page.goto('/?lang=de');
+  await expect(page.getByRole('button', { name: 'Kompakt' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Geführt' }).click();
+  await page.goto('/?lang=de');
+  await expect(page.getByRole('button', { name: 'Geführt' })).toHaveAttribute('aria-pressed', 'true');
 });
