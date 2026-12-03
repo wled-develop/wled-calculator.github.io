@@ -44,8 +44,8 @@ describe('shared privacy policy (docs/rechtstexte-pruefung.md 5.3)', () => {
 
   it('keeps the approved wording (hard rule 3): a change needs the owner and a new hash here', () => {
     expect({ de: h(JSON.stringify(privacy.de)), en: h(JSON.stringify(privacy.en)) }).toEqual({
-      de: 'ccc54855d7e821d6',
-      en: '0ac10d0cb045a4a1',
+      de: 'e710082e8ca8c323', // storage sentence with {{choices}}, approved by the owner 2026-12-03
+      en: 'cc3380fb61c202b0',
     });
   });
 
@@ -78,11 +78,33 @@ describe('shared privacy policy (docs/rechtstexte-pruefung.md 5.3)', () => {
     expect(html.match(/<p>/g)?.length).toBe(html.match(/<\/p>/g)?.length);
   });
 
+  it('names the stored choices: language and appearance by default, the approved site wording where set (Calculator: view)', () => {
+    expect(privacyHtml(site(), 'de')).toContain(
+      'Wenn Sie eine Sprache oder Darstellung (hell/dunkel) wählen, speichert die Seite diese Wahl',
+    );
+    expect(privacyHtml(site(), 'en')).toContain('If you choose a language or appearance (light/dark), the site stores this choice');
+    const view = {
+      de: 'eine Sprache, Darstellung (hell/dunkel) oder Ansicht (geführt/kompakt)',
+      en: 'a language, appearance (light/dark) or view (guided/compact)',
+    };
+    expect(privacyHtml(site({ legal: { storageChoices: view } }), 'de')).toContain(`Wenn Sie ${view.de} wählen,`);
+    expect(privacyHtml(site({ legal: { storageChoices: view } }), 'en')).toContain(`If you choose ${view.en},`);
+    expect(privacyHtml(site(), 'de')).not.toContain('{{choices}}');
+  });
+
   it('drops the wrong statements of the legacy text and uses English for ru/ua', () => {
     const de = privacyHtml(site(), 'de');
     expect(de).not.toMatch(/keinerlei personenbezogen/);
     expect(de).not.toContain('wled-installer');
     expect(de).toContain('BayLDA');
     expect(privacyHtml(site(), 'ru')).toBe(privacyHtml(site(), 'en'));
+  });
+});
+
+describe('Calculator privacy policy (TODO 48)', () => {
+  it('also names the stored view (guided/compact, CAL-33) in the approved wording', async () => {
+    const { site } = await import('../../src/app/site');
+    expect(privacyHtml(site, 'de')).toContain('Wenn Sie eine Sprache, Darstellung (hell/dunkel) oder Ansicht (geführt/kompakt) wählen,');
+    expect(privacyHtml(site, 'en')).toContain('If you choose a language, appearance (light/dark) or view (guided/compact),');
   });
 });
