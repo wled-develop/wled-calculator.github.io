@@ -13,9 +13,10 @@ export interface SiteConfig {
   languages: readonly Lang[];
   /**
    * Site-specific parts of the shared legal texts (src/shared/legal, hard rule 3). webSerial adds the
-   * sentence on USB flashing and Wi-Fi setup; privacyAddendum is trusted static HTML (Compile).
+   * sentence on USB flashing and Wi-Fi setup; privacyAddendum is trusted static HTML (Compile);
+   * storageChoices replaces "a language or appearance (light/dark)" in the storage sentence (approved wording only).
    */
-  legal: { webSerial?: boolean; privacyAddendum?: LocalizedText };
+  legal: { webSerial?: boolean; privacyAddendum?: LocalizedText; storageChoices?: LocalizedText };
   /** count one visit per browser (G-23); always off in dev, tests and automated browsers */
   counter: boolean;
 }

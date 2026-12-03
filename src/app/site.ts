@@ -4,7 +4,13 @@ export const site: SiteConfig = {
   tool: 'calculator',
   title: { de: 'WLED Power Calculator', en: 'WLED Power Calculator' },
   languages: ['de', 'en'],
-  legal: {},
+  // the view (guided/compact, CAL-33) is stored like language and theme; wording approved by the owner 2026-12-03 (TODO 48)
+  legal: {
+    storageChoices: {
+      de: 'eine Sprache, Darstellung (hell/dunkel) oder Ansicht (geführt/kompakt)',
+      en: 'a language, appearance (light/dark) or view (guided/compact)',
+    },
+  },
   counter: true,
 };
 
