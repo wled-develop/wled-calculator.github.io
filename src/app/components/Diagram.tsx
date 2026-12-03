@@ -190,9 +190,13 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
             −V
           </text>
 
-          {/* supply wire: to the distribution, or straight to the strip */}
+          {/* supply wire: through the distribution box up to its +V and −V bus bars, or straight to the strip */}
           {multi ? (
             <>
+              <rect x={distX} y={y0 - 26} width={distW} height={yLast - y0 + PAIR_GAP + 40} rx="6" className="wled-d-dist" />
+              <text x={distX + distW / 2} y={y0 - 34} textAnchor="middle" className="wled-d-small">
+                {t('diagram.distribution')}
+              </text>
               <line x1="94" y1={y0} x2={mainGap ? mainGap[0] : busP} y2={y0} className="wled-d-pos" />
               {mainGap && <line x1={mainGap[1]} y1={y0} x2={busP} y2={y0} className="wled-d-pos" />}
               <path d={hopPath(94, busN, y0 + PAIR_GAP, [busP])} className="wled-d-gnd" />
@@ -218,10 +222,6 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
           {multi && (
             <>
               {/* distribution: +V bus → one fuse per injection; −V bus → straight out */}
-              <rect x={distX} y={y0 - 26} width={distW} height={yLast - y0 + PAIR_GAP + 40} rx="6" className="wled-d-dist" />
-              <text x={distX + distW / 2} y={y0 - 34} textAnchor="middle" className="wled-d-small">
-                {t('diagram.distribution')}
-              </text>
               <line x1={busP} y1={y0} x2={busP} y2={yLast} className="wled-d-pos wled-d-bus" />
               <line x1={busN} y1={y0 + PAIR_GAP} x2={busN} y2={yLast + PAIR_GAP} className="wled-d-gnd wled-d-bus" />
               {r.injections.map((inj, k) => {
