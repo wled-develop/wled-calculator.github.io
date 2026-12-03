@@ -39,7 +39,7 @@ export function CompactView({ s, set, onPickType, led, r, chosen, shareUrl }: Co
             {t('compact.leds')}
           </h2>
           <div className="row g-2">
-            <div className="col-12 col-md-6">
+            <div className="col-12">
               <div id={typeLabel} className="wled-c-label">
                 {t('steps.type')}
               </div>
@@ -78,7 +78,7 @@ function ColorFields({ s, set, led }: FieldProps) {
   const offered = colorsFor(led);
   return (
     <>
-      <div className="col-6 col-md-3">
+      <div className="col-6">
         <CompactField id="c-color" label={t('compact.color')} info={offered.includes('w') ? t('color.helpW') : t('color.help')}>
           <select
             id="c-color"
@@ -96,7 +96,7 @@ function ColorFields({ s, set, led }: FieldProps) {
           </select>
         </CompactField>
       </div>
-      <div className="col-6 col-md-3">
+      <div className="col-6">
         <CompactField id="c-brightness" label={t('compact.brightness')} info={t('color.brightnessHelp')}>
           <select
             id="c-brightness"
@@ -216,7 +216,7 @@ function SupplyFields({ s, set, led, r }: FieldProps & { r: CalcResult }) {
         {r.injectionCount > 1 ? t('compact.supplyToDist') : t('compact.supply')}
       </h2>
       <div className="row g-2">
-        <div className="col-6 col-md-2">
+        <div className="col-6 col-md-3">
           <NumberField
             compact
             label={t('compact.wireLength')}
@@ -230,7 +230,7 @@ function SupplyFields({ s, set, led, r }: FieldProps & { r: CalcResult }) {
             info={t('supply.lengthHelp')}
           />
         </div>
-        <div className="col-6 col-md-2">
+        <div className="col-6 col-md-3">
           <CompactField id="c-standard" label={t('compact.standard')} info={t('supply.standardHelp')}>
             <select
               id="c-standard"
@@ -243,7 +243,7 @@ function SupplyFields({ s, set, led, r }: FieldProps & { r: CalcResult }) {
             </select>
           </CompactField>
         </div>
-        <div className="col-6 col-md-3">
+        <div className="col-12 col-md-6">
           <CompactField
             id="c-drop"
             label={t('compact.maxDrop')}
@@ -266,7 +266,7 @@ function SupplyFields({ s, set, led, r }: FieldProps & { r: CalcResult }) {
             </select>
           </CompactField>
         </div>
-        <div className="col-6 col-md-3">
+        <div className="col-8">
           <CompactField id="c-laying" label={t('compact.laying')}>
             <select
               id="c-laying"
@@ -282,7 +282,7 @@ function SupplyFields({ s, set, led, r }: FieldProps & { r: CalcResult }) {
             </select>
           </CompactField>
         </div>
-        <div className="col-6 col-md-2">
+        <div className="col-4">
           <CompactField id="c-temp" label={t('compact.temperature')}>
             <select
               id="c-temp"
