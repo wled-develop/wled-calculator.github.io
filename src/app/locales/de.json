@@ -195,5 +195,41 @@
     "open": "Im Rechner öffnen",
     "back": "Zurück zum Rechner",
     "toc": "Inhalt"
+  },
+  "view": {
+    "label": "Ansicht",
+    "guided": "Geführt",
+    "compact": "Kompakt"
+  },
+  "compact": {
+    "info": "Erklärung: {{label}}",
+    "leds": "LEDs",
+    "pickType": "LED-Typ wählen …",
+    "pickTypeHint": "Wählen Sie einen LED-Typ. Das Ergebnis erscheint sofort.",
+    "searchType": "Typ suchen, z. B. 2815 oder 24 V",
+    "color": "Farbe",
+    "brightness": "Helligkeit",
+    "amountBy": "Menge nach",
+    "byLength": "Länge",
+    "byCount": "Anzahl",
+    "length": "Länge",
+    "count": "Anzahl LEDs",
+    "pixels": "WLED: {{pixels}} Pixel (je {{group}} LEDs)",
+    "supply": "Zuleitung Netzteil → Streifen",
+    "supplyToDist": "Zuleitung Netzteil → Verteilung",
+    "wireLength": "Länge",
+    "standard": "Norm",
+    "maxDrop": "Max. Abfall",
+    "dropAuto": "auto ({{v}})",
+    "laying": "Verlegung",
+    "temperature": "Temperatur",
+    "injections_one": "{{count}} Einspeisung",
+    "injections_other": "{{count}} Einspeisungen",
+    "power": "Leistung",
+    "psu": "Netzteil min.",
+    "standby": "Standby",
+    "wire": "Zuleitung ({{m}})",
+    "wledPixels": "WLED-Pixel",
+    "sketch": "Skizze"
   }
 }

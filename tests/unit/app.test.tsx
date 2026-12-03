@@ -123,3 +123,73 @@ describe('examples (CAL-06)', () => {
     );
   });
 });
+
+describe('compact view (CAL-33)', () => {
+  const INJ = '?led=ws2812b-5v&m=10&d=60&c=rgb&w=150&std=eu&lang=de';
+  beforeEach(() => localStorage.clear());
+
+  it('first visitors get the guided view; switching keeps the calculation, lands in the URL and is remembered', () => {
+    history.replaceState(null, '', `/${INJ}`);
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Geführt' })).toHaveAttribute('aria-pressed', 'true');
+    const power = screen.getByTestId('power').textContent;
+    fireEvent.click(screen.getByRole('button', { name: 'Kompakt' }));
+    expect(screen.getByTestId('power').textContent).toBe(power);
+    expect(location.search).toContain('view=compact');
+    expect(localStorage.getItem('wled-calc-view')).toBe('compact');
+    expect(screen.queryByRole('navigation', { name: 'Schritte' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Geführt' }));
+    expect(location.search).not.toContain('view=');
+    expect(localStorage.getItem('wled-calc-view')).toBe('guided');
+  });
+
+  it('opens from a link with view=compact and from the remembered choice', () => {
+    history.replaceState(null, '', `/${INJ}&view=compact`);
+    const { unmount } = render(<App />);
+    expect(screen.getByRole('button', { name: 'Kompakt' })).toHaveAttribute('aria-pressed', 'true');
+    unmount();
+    localStorage.setItem('wled-calc-view', 'compact');
+    history.replaceState(null, '', '/?lang=de');
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Kompakt' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Wählen Sie einen LED-Typ. Das Ergebnis erscheint sofort.')).toBeInTheDocument();
+  });
+
+  it('type picker: search by number, arrows and Enter choose a type; Escape closes', () => {
+    history.replaceState(null, '', '/?lang=de&view=compact');
+    render(<App />);
+    fireEvent.click(screen.getByTestId('type-picker'));
+    const search = screen.getByRole('combobox', { name: /Typ suchen/ });
+    fireEvent.change(search, { target: { value: '24' } });
+    // "24" means 24 V, not the 240 LEDs/m in a description
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options.length).toBe(5);
+    expect(options.every((o) => o.textContent!.includes('24 V'))).toBe(true);
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(location.search).toContain('led=ws2814-rgbw-24v');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.click(screen.getByTestId('type-picker'));
+    fireEvent.keyDown(screen.getByRole('combobox', { name: /Typ suchen/ }), { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('all inputs on one surface: injection lengths in the table, explanations behind "i", sketch folded', () => {
+    history.replaceState(null, '', `/${INJ}&view=compact`);
+    render(<App />);
+    expect(screen.getAllByRole('row').filter((r) => r.getAttribute('data-testid')?.startsWith('inj-'))).toHaveLength(4);
+    fireEvent.change(screen.getByLabelText('Leitungslänge L2'), { target: { value: '3' } });
+    expect(location.search).toMatch(/inj=\d+\.300/);
+    expect(screen.queryByText(/Einfache Länge; Hin- und Rückleiter/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Erklärung: Länge' }));
+    expect(screen.getByText(/Einfache Länge; Hin- und Rückleiter/)).toBeInTheDocument();
+    expect(screen.getByTestId('c-sketch')).not.toHaveAttribute('open');
+    // printing unfolds the sketch and folds it again afterwards
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(screen.getByTestId('c-sketch')).toHaveAttribute('open');
+    window.dispatchEvent(new Event('afterprint'));
+    expect(screen.getByTestId('c-sketch')).not.toHaveAttribute('open');
+    // advanced options are visible fields, not folded
+    expect(screen.getByLabelText('Temperatur')).toBeInTheDocument();
+  });
+});

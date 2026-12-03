@@ -264,3 +264,135 @@
   max-height: 520px;
   width: auto;
 }
+
+/* compact view (CAL-33): dense labels, one surface, explanations behind "i" */
+.wled-c-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bs-secondary-color);
+  margin-bottom: 0.35rem;
+}
+.wled-c-group {
+  border-top: 1px solid var(--bs-border-color-translucent);
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+}
+.wled-c-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  margin-bottom: 0.15rem;
+}
+.wled-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  border: 1px solid var(--bs-secondary-color);
+  border-radius: 50%;
+  background: none;
+  color: var(--bs-secondary-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.15rem;
+  &[aria-expanded='true'] {
+    background: var(--bs-secondary-color);
+    color: var(--bs-body-bg);
+  }
+}
+.wled-c-status {
+  border-radius: var(--bs-border-radius);
+  padding: 0.35rem 0.6rem;
+  margin-bottom: 0.6rem;
+}
+.wled-c-tile {
+  padding: 0.35rem 0.55rem;
+}
+.wled-c-inj {
+  th,
+  td {
+    font-size: 0.875rem;
+  }
+  .wled-c-inj-len {
+    min-width: 6.5rem;
+    max-width: 7.5rem;
+  }
+  .wled-c-inj-drop {
+    min-width: 9rem;
+  }
+}
+.wled-c-sketch summary {
+  cursor: pointer;
+}
+
+/* LED type picker with drawings (compact view) */
+.wled-tp {
+  position: relative;
+}
+.wled-tp-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: start;
+  min-height: 2rem;
+}
+.wled-tp-thumb {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  width: 3.5rem;
+}
+.wled-tp-option .wled-tp-thumb {
+  width: 5.5rem;
+}
+.wled-tp-svg {
+  width: 100%;
+  height: auto;
+  max-height: 2.2rem;
+}
+.wled-tp-panel {
+  position: absolute;
+  z-index: 1050;
+  top: calc(100% + 2px);
+  left: 0;
+  width: max(100%, 22rem);
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  box-shadow: var(--bs-box-shadow);
+}
+.wled-tp-list {
+  max-height: 22rem;
+  overflow-y: auto;
+  margin-top: 0.4rem;
+}
+.wled-tp-group {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bs-secondary-color);
+  padding: 0.3rem 0.4rem 0.1rem;
+}
+.wled-tp-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--bs-border-radius-sm);
+  cursor: pointer;
+  &.active {
+    background: var(--bs-secondary-bg);
+  }
+  &[aria-selected='true'] {
+    box-shadow: inset 3px 0 0 var(--bs-primary);
+  }
+}
+.wled-tp-text {
+  line-height: 1.25;
+}

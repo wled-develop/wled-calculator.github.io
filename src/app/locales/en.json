@@ -195,5 +195,41 @@
     "open": "Open in the calculator",
     "back": "Back to the calculator",
     "toc": "Contents"
+  },
+  "view": {
+    "label": "View",
+    "guided": "Guided",
+    "compact": "Compact"
+  },
+  "compact": {
+    "info": "Explanation: {{label}}",
+    "leds": "LEDs",
+    "pickType": "Choose LED type …",
+    "pickTypeHint": "Choose an LED type. The result appears right away.",
+    "searchType": "Search type, e.g. 2815 or 24 V",
+    "color": "Colour",
+    "brightness": "Brightness",
+    "amountBy": "Amount by",
+    "byLength": "Length",
+    "byCount": "Count",
+    "length": "Length",
+    "count": "Number of LEDs",
+    "pixels": "WLED: {{pixels}} pixels ({{group}} LEDs each)",
+    "supply": "Supply wire PSU → strip",
+    "supplyToDist": "Supply wire PSU → distribution",
+    "wireLength": "Length",
+    "standard": "Standard",
+    "maxDrop": "Max. drop",
+    "dropAuto": "auto ({{v}})",
+    "laying": "Laying",
+    "temperature": "Temperature",
+    "injections_one": "{{count}} injection",
+    "injections_other": "{{count}} injections",
+    "power": "Power",
+    "psu": "PSU min.",
+    "standby": "Standby",
+    "wire": "Supply wire ({{m}})",
+    "wledPixels": "WLED pixels",
+    "sketch": "Sketch"
   }
 }

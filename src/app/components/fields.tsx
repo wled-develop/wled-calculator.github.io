@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /** Number input that accepts "," and "." and only reports valid values; invalid text stays visible. */
 export function NumberField(props: {
@@ -13,8 +14,13 @@ export function NumberField(props: {
   help?: React.ReactNode;
   invalidText: string;
   testId?: string;
+  /** compact view (CAL-33): small label and input, explanation only behind an "i" button */
+  compact?: boolean;
+  hideLabel?: boolean;
+  info?: React.ReactNode;
 }) {
   const id = useId();
+  const [infoOpen, setInfoOpen] = useState(false);
   const [text, setText] = useState(String(props.value));
   const parsed = Number(text.replace(',', '.'));
   const valid =
@@ -31,10 +37,19 @@ export function NumberField(props: {
   }
   return (
     <div>
-      <label htmlFor={id} className="form-label fw-semibold mb-1">
-        {props.label}
-      </label>
-      <div className="input-group">
+      {props.hideLabel ? (
+        <label htmlFor={id} className="visually-hidden">
+          {props.label}
+        </label>
+      ) : (
+        <div className="d-flex align-items-center gap-1">
+          <label htmlFor={id} className={props.compact ? 'wled-c-label' : 'form-label fw-semibold mb-1'}>
+            {props.label}
+          </label>
+          {props.info && <InfoButton label={props.label} open={infoOpen} onToggle={() => setInfoOpen(!infoOpen)} controls={`${id}-info`} />}
+        </div>
+      )}
+      <div className={`input-group${props.compact ? ' input-group-sm' : ''}`}>
         <input
           id={id}
           className={`form-control${valid ? '' : ' is-invalid'}`}
@@ -62,6 +77,59 @@ export function NumberField(props: {
       {props.help && (
         <div id={`${id}-help`} className="form-text">
           {props.help}
+        </div>
+      )}
+      {props.info && infoOpen && (
+        <div id={`${id}-info`} className="form-text mt-1">
+          {props.info}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** small "i" button that shows an explanation on demand (compact view, CAL-33) */
+export function InfoButton({ label, open, onToggle, controls }: { label: string; open: boolean; onToggle: () => void; controls: string }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="wled-info"
+      aria-expanded={open}
+      aria-controls={open ? controls : undefined}
+      aria-label={t('compact.info', { label })}
+      onClick={onToggle}
+    >
+      i
+    </button>
+  );
+}
+
+/** label (with optional "i" explanation) above any compact control; `id` is the control's id */
+export function CompactField({
+  id,
+  label,
+  info,
+  children,
+}: {
+  id: string;
+  label: string;
+  info?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <div className="d-flex align-items-center gap-1">
+        <label htmlFor={id} className="wled-c-label">
+          {label}
+        </label>
+        {info && <InfoButton label={label} open={open} onToggle={() => setOpen(!open)} controls={`${id}-info`} />}
+      </div>
+      {children}
+      {info && open && (
+        <div id={`${id}-info`} className="form-text mt-1">
+          {info}
         </div>
       )}
     </div>
