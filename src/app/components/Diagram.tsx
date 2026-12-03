@@ -152,7 +152,7 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
         >
           <title id="diagram-title">{multi ? t('diagram.altMulti', { count: n }) : t('diagram.altSingle', { wire: mainLabel })}</title>
           <defs>
-            <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M0 0 L10 5 L0 10 z" className="wled-d-arrow" />
             </marker>
           </defs>
@@ -213,7 +213,7 @@ export function Diagram({ r, color, noEnd }: { r: CalcResult; color: ColorId; no
             </>
           )}
 
-          {/* dimension of the supply wire; numbers are in the caption below (readable on phones) */}
+          {/* dimension of the supply wire (arrow tips end exactly at both ends); numbers are in the caption below */}
           <line x1="94" y1={dimY} x2={supplyEnd} y2={dimY} className="wled-d-dim" markerStart="url(#arr)" markerEnd="url(#arr)" />
           <text x={(94 + supplyEnd) / 2} y={dimY + 17} textAnchor="middle" className="wled-d-small">
             L
