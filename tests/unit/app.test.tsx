@@ -184,6 +184,11 @@ describe('compact view (CAL-33)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Erklärung: Länge' }));
     expect(screen.getByText(/Einfache Länge; Hin- und Rückleiter/)).toBeInTheDocument();
     expect(screen.getByTestId('c-sketch')).not.toHaveAttribute('open');
+    // printing unfolds the sketch and folds it again afterwards
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(screen.getByTestId('c-sketch')).toHaveAttribute('open');
+    window.dispatchEvent(new Event('afterprint'));
+    expect(screen.getByTestId('c-sketch')).not.toHaveAttribute('open');
     // advanced options are visible fields, not folded
     expect(screen.getByLabelText('Temperatur')).toBeInTheDocument();
   });

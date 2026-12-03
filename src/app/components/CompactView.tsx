@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { pick, type Lang } from '../../shared';
 import { type CalcResult, defaultInjectionWireCm, MAX_INJECTIONS, psuMinimum } from '../../core/calc';
@@ -454,6 +454,24 @@ function CompactResults({ r, s, led, shareUrl }: { r: CalcResult; s: CalcState; 
   const psu = psuMinimum(r.current, r.voltage);
   const hints = productHints(r);
   const sup = r.supply;
+  // a folded <details> is not printed: unfold the sketch while printing, then restore (CAL-07)
+  const sketch = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    let wasOpen = false;
+    const before = () => {
+      wasOpen = sketch.current?.open ?? false;
+      if (sketch.current) sketch.current.open = true;
+    };
+    const after = () => {
+      if (sketch.current) sketch.current.open = wasOpen;
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
   const tiles: [string, string, string][] = [
     [t('compact.power'), fmtW(r.power, lang), 'power'],
     [t('results.current'), fmtA(r.current, lang), 'current'],
@@ -514,7 +532,7 @@ function CompactResults({ r, s, led, shareUrl }: { r: CalcResult; s: CalcState; 
           <span className="text-body-secondary">{t(`results.where.${whereKey(r.injectionCount, s.noEndInjection)}`)}</span>
         </dd>
       </dl>
-      <details className="wled-c-sketch" data-testid="c-sketch">
+      <details ref={sketch} className="wled-c-sketch" data-testid="c-sketch">
         <summary className="small fw-semibold">{t('compact.sketch')}</summary>
         <div className="mt-2">
           <Diagram r={r} color={s.color} noEnd={s.noEndInjection} />
