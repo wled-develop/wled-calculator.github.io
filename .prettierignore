@@ -8,3 +8,4 @@ examples_*.html
 .lighthouseci
 tests/fixtures/legacy
 .lighthouseci-mobile
+public/google*.html
