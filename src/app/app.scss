@@ -262,7 +262,7 @@
   .wled-bar,
   .wled-notes,
   nav,
-  .wled-step,
+  .wled-step:not(.wled-step-print),
   .wled-hints {
     display: none !important;
   }
@@ -282,9 +282,37 @@
   .wled-diagram,
   .wled-c-sketch,
   .wled-c-inj tr,
+  .wled-step-print .col-md-6,
   .wled-results .row > *,
   .wled-results .alert {
     break-inside: avoid;
+  }
+  // injection plan (TODO 113): two cards side by side, results below
+  .wled-step-print {
+    margin-bottom: 1.5rem;
+    .col-md-6 {
+      width: 50%;
+    }
+    // browsers break nested grids badly: the cards of the next page would overlap the text below
+    section {
+      display: block !important;
+      > * + * {
+        margin-top: 1rem;
+      }
+    }
+    .card {
+      height: auto !important;
+    }
+  }
+  // wide sketches shrink to the paper instead of being cut off; in landscape they leave room for the plan
+  .wled-diagram svg {
+    min-width: 0 !important;
+    @media (orientation: landscape) {
+      max-height: 250px;
+    }
+  }
+  main h2 {
+    break-after: avoid;
   }
   // the warning below an injection stays with its row
   .wled-c-inj tr:has(> td[colspan]) {

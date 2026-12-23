@@ -249,6 +249,44 @@ test('print: the guided result starts below the title and uses the whole paper (
   expect(gap).toBeLessThan(60);
 });
 
+test('print: the injection step prints its sketch, the plan and the result (TODO 113)', async ({ page }) => {
+  await page.goto(`/?${INJ}&lang=de`);
+  await page.locator('[data-step="injections"]').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('main .wled-diagram svg').filter({ visible: true })).toHaveCount(1);
+  for (const n of [1, 2, 3, 4]) await expect(page.getByTestId(`inj-${n}`)).toBeVisible();
+  await expect(page.locator('#results')).toBeVisible();
+  await expect(page.locator('main .form-switch')).toBeHidden();
+  // layout that keeps cards from overlapping at page breaks, two cards side by side on A4
+  await expect(page.locator('.wled-step-print section')).toHaveCSS('display', 'block');
+  await page.setViewportSize({ width: 718, height: 1000 });
+  const top = async (n: number) => (await page.getByTestId(`inj-${n}`).boundingBox())!.y;
+  expect(await top(2)).toBeCloseTo(await top(1), 0);
+  // the other steps are only inputs and stay off the paper
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('[data-step="supply"]').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.wled-step')).toBeHidden();
+  await expect(page.locator('main .wled-diagram svg').filter({ visible: true })).toHaveCount(1);
+});
+
+test('print: a wide sketch fits on the paper, impossible plans are not printed (TODO 113)', async ({ page }) => {
+  await page.goto('/?led=ws2812b-5v&m=40&d=60&c=rgb&w=150&std=eu&lang=de');
+  await page.locator('[data-step="injections"]').click();
+  await expect(page.getByTestId('inj-12')).toBeVisible();
+  await page.setViewportSize({ width: 718, height: 1000 }); // A4 with 10 mm margins
+  await page.emulateMedia({ media: 'print' });
+  const cut = await page.locator('main .wled-diagram-scroll').evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(cut).toBeLessThanOrEqual(0);
+
+  await page.emulateMedia({ media: 'screen' });
+  await page.goto(`/?${TOO_MUCH}&lang=de`);
+  await page.locator('[data-step="injections"]').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.wled-step')).toBeHidden();
+  await expect(page.locator('main .wled-diagram svg').filter({ visible: true })).toHaveCount(1);
+});
+
 test('print: an opened "i" keeps its letter without background (TODO 112)', async ({ page }) => {
   await page.goto(`/?${INJ}&lang=de&view=compact`);
   const info = page.locator('.wled-info').first();
