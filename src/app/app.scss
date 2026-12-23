@@ -130,6 +130,15 @@
   stroke-width: 2.5;
   fill: none;
 }
+// lighter red on the dark page and the dark distribution box (at least 3:1, TODO 109)
+[data-bs-theme='dark'] {
+  .wled-d-pos {
+    stroke: #ec6a5c;
+  }
+  .wled-d-node-pos {
+    fill: #ec6a5c;
+  }
+}
 .wled-d-badline {
   stroke-dasharray: 6 4;
 }
@@ -261,6 +270,26 @@
     border: 0;
     padding: 0;
   }
+  // use the whole paper, without the space for the result bar of small screens
+  main.container:not(.wled-examples) {
+    max-width: none;
+    padding-bottom: 0 !important;
+  }
+  // a flex row moves to the next page as a whole and leaves the first one empty (TODO 111)
+  main > .row {
+    display: block;
+  }
+  .wled-diagram,
+  .wled-c-sketch,
+  .wled-c-inj tr,
+  .wled-results .row > *,
+  .wled-results .alert {
+    break-inside: avoid;
+  }
+  // the warning below an injection stays with its row
+  .wled-c-inj tr:has(> td[colspan]) {
+    break-before: avoid;
+  }
   .col-lg-5,
   .col-lg-7 {
     width: 100% !important;
@@ -323,6 +352,11 @@
   &[aria-expanded='true'] {
     background: var(--bs-secondary-color);
     color: var(--bs-body-bg);
+    // outlined on paper, the background is not printed (TODO 112)
+    @media print {
+      background: none;
+      color: var(--bs-secondary-color);
+    }
   }
 }
 .wled-c-status {
